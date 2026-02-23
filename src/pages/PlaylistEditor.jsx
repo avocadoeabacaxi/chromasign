@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { GripVertical, Plus, Trash2, Save } from "lucide-react";
+import { GripVertical, Plus, Trash2, Save, Play } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -84,6 +84,23 @@ export default function PlaylistEditor() {
     }
   });
 
+  const exportToPlayerMutation = useMutation({
+    mutationFn: async () => {
+      if (!playlist?.screen_id) {
+        throw new Error("Esta playlist não está associada a uma tela");
+      }
+      await base44.entities.Screen.update(playlist.screen_id, {
+        current_playlist_id: playlistId
+      });
+    },
+    onSuccess: () => {
+      toast.success("Playlist exportada para o player com sucesso!");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erro ao exportar playlist");
+    }
+  });
+
   const handleDragEnd = (result) => {
     if (!result.destination) return;
 
@@ -129,10 +146,20 @@ export default function PlaylistEditor() {
             <h1 className="text-3xl font-bold text-slate-900">{playlist?.name}</h1>
             <p className="text-slate-600 mt-1">Organize os conteúdos da playlist</p>
           </div>
-          <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="w-5 h-5 mr-2" />
-            Adicionar Conteúdo
-          </Button>
+          <div className="flex gap-3">
+            <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+              <Plus className="w-5 h-5 mr-2" />
+              Adicionar Conteúdo
+            </Button>
+            <Button 
+              onClick={() => exportToPlayerMutation.mutate()} 
+              className="bg-green-600 hover:bg-green-700"
+              disabled={items.length === 0 || exportToPlayerMutation.isPending}
+            >
+              <Play className="w-5 h-5 mr-2" />
+              Salvar e Exportar
+            </Button>
+          </div>
         </div>
 
         <Card>
