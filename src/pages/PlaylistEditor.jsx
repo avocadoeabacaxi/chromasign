@@ -1,0 +1,214 @@
+import React, { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { GripVertical, Plus, Trash2, Save } from "lucide-react";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+export default function PlaylistEditor() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const playlistId = urlParams.get('id');
+  
+  const [items, setItems] = useState([]);
+  const [showDialog, setShowDialog] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: playlist } = useQuery({
+    queryKey: ['playlist', playlistId],
+    queryFn: async () => {
+      const playlists = await base44.entities.Playlist.filter({ id: playlistId });
+      return playlists[0];
+    },
+    enabled: !!playlistId
+  });
+
+  const { data: playlistItems = [] } = useQuery({
+    queryKey: ['playlistItems', playlistId],
+    queryFn: () => base44.entities.PlaylistItem.filter({ playlist_id: playlistId }),
+    enabled: !!playlistId
+  });
+
+  const { data: contents = [] } = useQuery({
+    queryKey: ['contents'],
+    queryFn: () => base44.entities.Content.list()
+  });
+
+  useEffect(() => {
+    const loadItems = async () => {
+      const sorted = [...playlistItems].sort((a, b) => a.order - b.order);
+      const withContent = await Promise.all(
+        sorted.map(async (item) => {
+          const content = await base44.entities.Content.filter({ id: item.content_id });
+          return { ...item, content: content[0] };
+        })
+      );
+      setItems(withContent);
+    };
+    
+    if (playlistItems.length > 0) {
+      loadItems();
+    }
+  }, [playlistItems]);
+
+  const addItemMutation = useMutation({
+    mutationFn: (data) => base44.entities.PlaylistItem.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlistItems', playlistId]);
+      setShowDialog(false);
+      toast.success("Item adicionado!");
+    }
+  });
+
+  const deleteItemMutation = useMutation({
+    mutationFn: (id) => base44.entities.PlaylistItem.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlistItems', playlistId]);
+      toast.success("Item removido!");
+    }
+  });
+
+  const updateOrderMutation = useMutation({
+    mutationFn: async (newItems) => {
+      await Promise.all(
+        newItems.map((item, index) => 
+          base44.entities.PlaylistItem.update(item.id, { order: index })
+        )
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlistItems', playlistId]);
+      toast.success("Ordem atualizada!");
+    }
+  });
+
+  const handleDragEnd = (result) => {
+    if (!result.destination) return;
+
+    const newItems = Array.from(items);
+    const [removed] = newItems.splice(result.source.index, 1);
+    newItems.splice(result.destination.index, 0, removed);
+
+    setItems(newItems);
+    updateOrderMutation.mutate(newItems);
+  };
+
+  const handleAddContent = (contentId) => {
+    addItemMutation.mutate({
+      playlist_id: playlistId,
+      content_id: contentId,
+      order: items.length
+    });
+  };
+
+  const availableContents = contents.filter(
+    c => !items.some(item => item.content_id === c.id)
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">{playlist?.name}</h1>
+            <p className="text-slate-600 mt-1">Organize os conteúdos da playlist</p>
+          </div>
+          <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-5 h-5 mr-2" />
+            Adicionar Conteúdo
+          </Button>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Itens da Playlist</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {items.length === 0 ? (
+              <div className="text-center py-12 text-slate-500">
+                <p>Nenhum conteúdo adicionado</p>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowDialog(true)}
+                  className="mt-4"
+                >
+                  Adicionar Primeiro Conteúdo
+                </Button>
+              </div>
+            ) : (
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="playlist">
+                  {(provided) => (
+                    <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
+                      {items.map((item, index) => (
+                        <Draggable key={item.id} draggableId={item.id} index={index}>
+                          {(provided) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              className="flex items-center gap-3 p-4 bg-white border rounded-lg hover:shadow-md transition-shadow"
+                            >
+                              <div {...provided.dragHandleProps} className="text-slate-400 hover:text-slate-600">
+                                <GripVertical className="w-5 h-5" />
+                              </div>
+                              <div className="flex-1">
+                                <p className="font-medium text-slate-900">{item.content?.title}</p>
+                                <p className="text-sm text-slate-500 capitalize">
+                                  {item.content?.type} • {item.content?.duration || 0}s
+                                </p>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => deleteItemMutation.mutate(item.id)}
+                                className="text-red-500 hover:text-red-700"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Adicionar Conteúdo</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto">
+            {availableContents.map((content) => (
+              <Card 
+                key={content.id} 
+                className="cursor-pointer hover:shadow-lg transition-all"
+                onClick={() => handleAddContent(content.id)}
+              >
+                <CardContent className="pt-6">
+                  <p className="font-medium text-slate-900 mb-1">{content.title}</p>
+                  <p className="text-sm text-slate-500 capitalize">
+                    {content.type} • {content.duration || 0}s
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+            {availableContents.length === 0 && (
+              <p className="col-span-2 text-center text-slate-500 py-8">
+                Todos os conteúdos já foram adicionados
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

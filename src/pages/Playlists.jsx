@@ -1,0 +1,209 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Clock, Monitor, List } from "lucide-react";
+import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+
+export default function Playlists() {
+  const [showDialog, setShowDialog] = useState(false);
+  const [newPlaylist, setNewPlaylist] = useState({
+    name: "",
+    screen_id: "",
+    schedule_type: "allday",
+    start_hour: 0,
+    end_hour: 23
+  });
+  const queryClient = useQueryClient();
+
+  const { data: playlists = [] } = useQuery({
+    queryKey: ['playlists'],
+    queryFn: () => base44.entities.Playlist.list('-created_date')
+  });
+
+  const { data: screens = [] } = useQuery({
+    queryKey: ['screens'],
+    queryFn: () => base44.entities.Screen.list()
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Playlist.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlists']);
+      setShowDialog(false);
+      setNewPlaylist({ name: "", screen_id: "", schedule_type: "allday", start_hour: 0, end_hour: 23 });
+      toast.success("Playlist criada com sucesso!");
+    }
+  });
+
+  const handleCreate = () => {
+    if (!newPlaylist.name || !newPlaylist.screen_id) {
+      toast.error("Preencha todos os campos obrigatórios");
+      return;
+    }
+    createMutation.mutate(newPlaylist);
+  };
+
+  const getScreenName = (screenId) => {
+    const screen = screens.find(s => s.id === screenId);
+    return screen?.name || "Tela não encontrada";
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">Playlists</h1>
+            <p className="text-slate-600 mt-1">Crie e agende playlists para suas telas</p>
+          </div>
+          <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-5 h-5 mr-2" />
+            Nova Playlist
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {playlists.map((playlist) => (
+            <Link key={playlist.id} to={createPageUrl(`/playlist-editor?id=${playlist.id}`)}>
+              <Card className="hover:shadow-lg transition-all cursor-pointer">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-blue-100 p-2 rounded-lg">
+                        <List className="w-5 h-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">{playlist.name}</CardTitle>
+                        <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
+                          <Monitor className="w-3 h-3" />
+                          {getScreenName(playlist.screen_id)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                    <Clock className="w-4 h-4" />
+                    {playlist.schedule_type === 'allday' ? (
+                      <span>O dia todo</span>
+                    ) : (
+                      <span>{playlist.start_hour}h - {playlist.end_hour}h</span>
+                    )}
+                  </div>
+                  <div className={`mt-3 text-xs px-2 py-1 rounded-full inline-block ${
+                    playlist.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {playlist.active ? 'Ativa' : 'Inativa'}
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+
+          {playlists.length === 0 && (
+            <div className="col-span-full text-center py-16">
+              <List className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-slate-900 mb-2">Nenhuma playlist criada</h3>
+              <p className="text-slate-600 mb-6">Crie sua primeira playlist</p>
+              <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="w-5 h-5 mr-2" />
+                Nova Playlist
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova Playlist</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="name">Nome da Playlist *</Label>
+              <Input
+                id="name"
+                placeholder="Ex: Playlist Manhã"
+                value={newPlaylist.name}
+                onChange={(e) => setNewPlaylist({...newPlaylist, name: e.target.value})}
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="screen">Tela *</Label>
+              <Select value={newPlaylist.screen_id} onValueChange={(v) => setNewPlaylist({...newPlaylist, screen_id: v})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione a tela" />
+                </SelectTrigger>
+                <SelectContent>
+                  {screens.map(screen => (
+                    <SelectItem key={screen.id} value={screen.id}>
+                      {screen.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="schedule_type">Tipo de Agendamento</Label>
+              <Select 
+                value={newPlaylist.schedule_type} 
+                onValueChange={(v) => setNewPlaylist({...newPlaylist, schedule_type: v})}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="allday">O dia todo</SelectItem>
+                  <SelectItem value="hourly">Por horário</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {newPlaylist.schedule_type === 'hourly' && (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="start_hour">Hora Início</Label>
+                  <Input
+                    id="start_hour"
+                    type="number"
+                    min="0"
+                    max="23"
+                    value={newPlaylist.start_hour}
+                    onChange={(e) => setNewPlaylist({...newPlaylist, start_hour: parseInt(e.target.value)})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="end_hour">Hora Fim</Label>
+                  <Input
+                    id="end_hour"
+                    type="number"
+                    min="0"
+                    max="23"
+                    value={newPlaylist.end_hour}
+                    onChange={(e) => setNewPlaylist({...newPlaylist, end_hour: parseInt(e.target.value)})}
+                  />
+                </div>
+              </div>
+            )}
+
+            <Button onClick={handleCreate} className="w-full bg-blue-600 hover:bg-blue-700">
+              Criar Playlist
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

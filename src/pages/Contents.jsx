@@ -1,0 +1,271 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+export default function Contents() {
+  const [showDialog, setShowDialog] = useState(false);
+  const [filterChannel, setFilterChannel] = useState("all");
+  const [uploading, setUploading] = useState(false);
+  const [newContent, setNewContent] = useState({
+    title: "",
+    type: "video",
+    duration: 10,
+    channel_id: "",
+    html_content: ""
+  });
+  const queryClient = useQueryClient();
+
+  const { data: contents = [] } = useQuery({
+    queryKey: ['contents'],
+    queryFn: () => base44.entities.Content.list('-created_date')
+  });
+
+  const { data: channels = [] } = useQuery({
+    queryKey: ['channels'],
+    queryFn: () => base44.entities.Channel.list()
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Content.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['contents']);
+      setShowDialog(false);
+      setNewContent({ title: "", type: "video", duration: 10, channel_id: "", html_content: "" });
+      toast.success("Conteúdo criado com sucesso!");
+    }
+  });
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setNewContent({ ...newContent, file_url });
+      toast.success("Arquivo enviado!");
+    } catch (error) {
+      toast.error("Erro ao enviar arquivo");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleCreate = () => {
+    if (!newContent.title) {
+      toast.error("Digite o título");
+      return;
+    }
+    if (newContent.type !== 'html' && !newContent.file_url) {
+      toast.error("Faça upload do arquivo");
+      return;
+    }
+    createMutation.mutate(newContent);
+  };
+
+  const filteredContents = filterChannel === "all" 
+    ? contents 
+    : contents.filter(c => c.channel_id === filterChannel);
+
+  const getTypeIcon = (type) => {
+    switch(type) {
+      case 'video': return <FileVideo className="w-5 h-5 text-blue-600" />;
+      case 'html': return <Globe className="w-5 h-5 text-purple-600" />;
+      case 'image': return <ImageIcon className="w-5 h-5 text-green-600" />;
+      default: return <FileVideo className="w-5 h-5" />;
+    }
+  };
+
+  const getTypeColor = (type) => {
+    switch(type) {
+      case 'video': return 'bg-blue-100';
+      case 'html': return 'bg-purple-100';
+      case 'image': return 'bg-green-100';
+      default: return 'bg-gray-100';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">Conteúdos</h1>
+            <p className="text-slate-600 mt-1">Gerencie vídeos, HTML e imagens</p>
+          </div>
+          <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-5 h-5 mr-2" />
+            Novo Conteúdo
+          </Button>
+        </div>
+
+        <div className="mb-6">
+          <Tabs value={filterChannel} onValueChange={setFilterChannel}>
+            <TabsList className="bg-white">
+              <TabsTrigger value="all">Todos</TabsTrigger>
+              {channels.map(channel => (
+                <TabsTrigger key={channel.id} value={channel.id}>
+                  {channel.name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredContents.map((content) => (
+            <Card key={content.id} className="hover:shadow-lg transition-all overflow-hidden">
+              <div className={`h-40 ${getTypeColor(content.type)} flex items-center justify-center`}>
+                {content.file_url && content.type === 'image' ? (
+                  <img src={content.file_url} alt={content.title} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="text-center">
+                    {getTypeIcon(content.type)}
+                    <p className="text-xs mt-2 text-slate-600 capitalize">{content.type}</p>
+                  </div>
+                )}
+              </div>
+              <CardContent className="pt-4">
+                <h3 className="font-semibold text-slate-900 mb-2">{content.title}</h3>
+                <div className="flex justify-between items-center text-sm text-slate-500">
+                  <span>{content.duration || 0}s</span>
+                  <span className="capitalize">{content.type}</span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          {filteredContents.length === 0 && (
+            <div className="col-span-full text-center py-16">
+              <FileVideo className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-slate-900 mb-2">Nenhum conteúdo encontrado</h3>
+              <p className="text-slate-600 mb-6">Adicione seu primeiro conteúdo</p>
+              <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="w-5 h-5 mr-2" />
+                Novo Conteúdo
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Novo Conteúdo</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="title">Título *</Label>
+              <Input
+                id="title"
+                placeholder="Nome do conteúdo"
+                value={newContent.title}
+                onChange={(e) => setNewContent({...newContent, title: e.target.value})}
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="type">Tipo *</Label>
+              <Select value={newContent.type} onValueChange={(v) => setNewContent({...newContent, type: v})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="video">Vídeo</SelectItem>
+                  <SelectItem value="html">HTML</SelectItem>
+                  <SelectItem value="image">Imagem</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {newContent.type === 'html' ? (
+              <div>
+                <Label htmlFor="html">Conteúdo HTML</Label>
+                <Textarea
+                  id="html"
+                  placeholder="Cole seu código HTML aqui ou URL da página"
+                  value={newContent.html_content}
+                  onChange={(e) => setNewContent({...newContent, html_content: e.target.value})}
+                  rows={6}
+                />
+              </div>
+            ) : (
+              <div>
+                <Label htmlFor="file">Arquivo *</Label>
+                <div className="border-2 border-dashed rounded-lg p-6 text-center">
+                  {uploading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span>Enviando...</span>
+                    </div>
+                  ) : newContent.file_url ? (
+                    <div>
+                      <p className="text-green-600 mb-2">✓ Arquivo enviado</p>
+                      <Button variant="outline" size="sm" onClick={() => document.getElementById('file-input').click()}>
+                        Alterar arquivo
+                      </Button>
+                    </div>
+                  ) : (
+                    <div>
+                      <Upload className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+                      <Button variant="outline" onClick={() => document.getElementById('file-input').click()}>
+                        Selecionar Arquivo
+                      </Button>
+                    </div>
+                  )}
+                  <input
+                    id="file-input"
+                    type="file"
+                    className="hidden"
+                    accept={newContent.type === 'video' ? 'video/*' : 'image/*'}
+                    onChange={handleFileUpload}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="duration">Duração (segundos)</Label>
+                <Input
+                  id="duration"
+                  type="number"
+                  value={newContent.duration}
+                  onChange={(e) => setNewContent({...newContent, duration: parseInt(e.target.value)})}
+                />
+              </div>
+              <div>
+                <Label htmlFor="channel">Canal</Label>
+                <Select value={newContent.channel_id} onValueChange={(v) => setNewContent({...newContent, channel_id: v})}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {channels.map(ch => (
+                      <SelectItem key={ch.id} value={ch.id}>{ch.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <Button onClick={handleCreate} className="w-full bg-blue-600 hover:bg-blue-700">
+              Criar Conteúdo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

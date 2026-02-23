@@ -1,0 +1,180 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check } from "lucide-react";
+import { toast } from "sonner";
+
+export default function Screens() {
+  const [showDialog, setShowDialog] = useState(false);
+  const [newScreen, setNewScreen] = useState({ name: "", location: "" });
+  const [copiedCode, setCopiedCode] = useState(null);
+  const queryClient = useQueryClient();
+
+  const { data: screens = [] } = useQuery({
+    queryKey: ['screens'],
+    queryFn: () => base44.entities.Screen.list('-created_date')
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Screen.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['screens']);
+      setShowDialog(false);
+      setNewScreen({ name: "", location: "" });
+      toast.success("Tela criada com sucesso!");
+    }
+  });
+
+  const generatePairingCode = () => {
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
+  };
+
+  const handleCreate = () => {
+    if (!newScreen.name) {
+      toast.error("Digite o nome da tela");
+      return;
+    }
+    createMutation.mutate({
+      ...newScreen,
+      pairing_code: generatePairingCode(),
+      status: 'paired'
+    });
+  };
+
+  const copyCode = (code) => {
+    navigator.clipboard.writeText(code);
+    setCopiedCode(code);
+    toast.success("Código copiado!");
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
+
+  const getStatusIcon = (status) => {
+    switch(status) {
+      case 'online': return <Radio className="w-5 h-5 text-green-500" />;
+      case 'offline': return <MonitorOff className="w-5 h-5 text-red-500" />;
+      default: return <Monitor className="w-5 h-5 text-yellow-500" />;
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'online': return 'bg-green-100 text-green-800 border-green-200';
+      case 'offline': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">Gerenciar Telas</h1>
+            <p className="text-slate-600 mt-1">Crie e monitore suas telas de exibição</p>
+          </div>
+          <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-5 h-5 mr-2" />
+            Nova Tela
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {screens.map((screen) => (
+            <Card key={screen.id} className="hover:shadow-lg transition-all">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    {getStatusIcon(screen.status)}
+                    <div>
+                      <CardTitle className="text-lg">{screen.name}</CardTitle>
+                      <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
+                    </div>
+                  </div>
+                  <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen.status)}`}>
+                    {screen.status}
+                  </span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="bg-slate-50 p-3 rounded-lg">
+                    <p className="text-xs text-slate-600 mb-1">Código de Pareamento</p>
+                    <div className="flex items-center justify-between">
+                      <code className="text-lg font-mono font-bold text-slate-900">
+                        {screen.pairing_code}
+                      </code>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => copyCode(screen.pairing_code)}
+                      >
+                        {copiedCode === screen.pairing_code ? (
+                          <Check className="w-4 h-4 text-green-600" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                  {screen.last_connection && (
+                    <p className="text-xs text-slate-500">
+                      Última conexão: {new Date(screen.last_connection).toLocaleString('pt-BR')}
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          {screens.length === 0 && (
+            <div className="col-span-full text-center py-16">
+              <Monitor className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-slate-900 mb-2">Nenhuma tela cadastrada</h3>
+              <p className="text-slate-600 mb-6">Crie sua primeira tela para começar</p>
+              <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="w-5 h-5 mr-2" />
+                Nova Tela
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova Tela</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="name">Nome da Tela *</Label>
+              <Input
+                id="name"
+                placeholder="Ex: Recepção Principal"
+                value={newScreen.name}
+                onChange={(e) => setNewScreen({...newScreen, name: e.target.value})}
+              />
+            </div>
+            <div>
+              <Label htmlFor="location">Localização</Label>
+              <Input
+                id="location"
+                placeholder="Ex: 1º Andar - Sala 101"
+                value={newScreen.location}
+                onChange={(e) => setNewScreen({...newScreen, location: e.target.value})}
+              />
+            </div>
+            <Button onClick={handleCreate} className="w-full bg-blue-600 hover:bg-blue-700">
+              Criar Tela
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
