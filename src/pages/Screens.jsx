@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Monitor, Radio, MonitorOff, Copy, Check } from "lucide-react";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Screens() {
@@ -69,6 +69,17 @@ export default function Screens() {
     }
   };
 
+  const playerUrl = window.location.origin + "/player";
+
+  const copyPlayerUrl = () => {
+    navigator.clipboard.writeText(playerUrl);
+    toast.success("Link do Player copiado!");
+  };
+
+  const openPlayerInNewTab = () => {
+    window.open(playerUrl, '_blank');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
       <div className="max-w-7xl mx-auto">
@@ -82,6 +93,36 @@ export default function Screens() {
             Nova Tela
           </Button>
         </div>
+
+        {/* Player Link Section */}
+        <Card className="mb-6 border-blue-200 bg-blue-50">
+          <CardContent className="pt-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <LinkIcon className="w-5 h-5 text-blue-600" />
+                  <h3 className="font-semibold text-slate-900">Link do Player</h3>
+                </div>
+                <p className="text-sm text-slate-600 mb-3">
+                  Abra este link em qualquer PC/dispositivo para instalar o player e parear com uma tela
+                </p>
+                <div className="flex items-center gap-2 bg-white p-3 rounded-lg border border-blue-200">
+                  <code className="flex-1 text-sm text-slate-700 break-all">{playerUrl}</code>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={copyPlayerUrl} variant="outline" size="sm">
+                  <Copy className="w-4 h-4 mr-2" />
+                  Copiar Link
+                </Button>
+                <Button onClick={openPlayerInNewTab} variant="outline" size="sm">
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  Abrir Player
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {screens.map((screen) => (
@@ -102,22 +143,35 @@ export default function Screens() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="bg-slate-50 p-3 rounded-lg">
-                    <p className="text-xs text-slate-600 mb-1">Código de Pareamento</p>
-                    <div className="flex items-center justify-between">
-                      <code className="text-lg font-mono font-bold text-slate-900">
-                        {screen.pairing_code}
-                      </code>
+                  <div className="space-y-2">
+                    <div className="bg-slate-50 p-3 rounded-lg">
+                      <p className="text-xs text-slate-600 mb-1">Código de Pareamento</p>
+                      <div className="flex items-center justify-between">
+                        <code className="text-lg font-mono font-bold text-slate-900">
+                          {screen.pairing_code}
+                        </code>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyCode(screen.pairing_code)}
+                        >
+                          {copiedCode === screen.pairing_code ? (
+                            <Check className="w-4 h-4 text-green-600" />
+                          ) : (
+                            <Copy className="w-4 h-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
                       <Button
                         size="sm"
-                        variant="ghost"
-                        onClick={() => copyCode(screen.pairing_code)}
+                        variant="outline"
+                        className="flex-1 text-xs"
+                        onClick={openPlayerInNewTab}
                       >
-                        {copiedCode === screen.pairing_code ? (
-                          <Check className="w-4 h-4 text-green-600" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
+                        <ExternalLink className="w-3 h-3 mr-1" />
+                        Abrir Player
                       </Button>
                     </div>
                   </div>
