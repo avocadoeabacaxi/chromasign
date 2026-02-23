@@ -4,7 +4,9 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { GripVertical, Plus, Trash2, Save, Play } from "lucide-react";
+import { GripVertical, Plus, Trash2, Save, Play, X, Eye } from "lucide-react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -14,6 +16,7 @@ export default function PlaylistEditor() {
   
   const [items, setItems] = useState([]);
   const [showDialog, setShowDialog] = useState(false);
+  const [showPreview, setShowPreview] = useState(true);
   const queryClient = useQueryClient();
 
   const { data: playlist } = useQuery({
@@ -139,14 +142,27 @@ export default function PlaylistEditor() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex">
+      <div className="flex-1 p-6 overflow-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
+            <Link to={createPageUrl('playlists')}>
+              <Button variant="ghost" size="sm" className="mb-2">
+                <X className="w-4 h-4 mr-2" />
+                Fechar
+              </Button>
+            </Link>
             <h1 className="text-3xl font-bold text-slate-900">{playlist?.name}</h1>
             <p className="text-slate-600 mt-1">Organize os conteúdos da playlist</p>
           </div>
           <div className="flex gap-3">
+            <Button 
+              onClick={() => setShowPreview(!showPreview)} 
+              variant="outline"
+            >
+              <Eye className="w-5 h-5 mr-2" />
+              {showPreview ? 'Ocultar' : 'Mostrar'} Preview
+            </Button>
             <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
               <Plus className="w-5 h-5 mr-2" />
               Adicionar Conteúdo
@@ -250,6 +266,58 @@ export default function PlaylistEditor() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {showPreview && (
+        <div className="w-80 bg-slate-900 text-white p-6 flex flex-col">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-lg font-semibold">Preview do Player</h2>
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setShowPreview(false)}
+              className="text-white hover:bg-slate-800"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+          
+          <div className="flex-1 flex flex-col gap-4">
+            {items.length === 0 ? (
+              <div className="flex items-center justify-center h-full text-slate-400 text-sm text-center">
+                Nenhum conteúdo na playlist
+              </div>
+            ) : (
+              <>
+                <div className="bg-slate-800 rounded-lg p-4 aspect-video flex items-center justify-center">
+                  <Play className="w-16 h-16 text-slate-600" />
+                </div>
+                
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-slate-300">Conteúdos ({items.length})</h3>
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
+                    {items.map((item, index) => (
+                      <div 
+                        key={item.id}
+                        className="bg-slate-800 rounded-lg p-3 text-sm"
+                      >
+                        <div className="flex items-start gap-2">
+                          <span className="text-slate-500 font-mono">{index + 1}.</span>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium truncate">{item.content?.title}</p>
+                            <p className="text-xs text-slate-400 capitalize">
+                              {item.content?.type} • {item.content?.duration || 0}s
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
