@@ -14,7 +14,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   // Hide layout for player page
-  if (currentPageName === "player") {
+  if (currentPageName?.toLowerCase() === "player") {
     return children;
   }
 
