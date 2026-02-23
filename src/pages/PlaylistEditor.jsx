@@ -96,6 +96,10 @@ export default function PlaylistEditor() {
   };
 
   const handleAddContent = (contentId) => {
+    if (!playlistId) {
+      toast.error("Erro: ID da playlist não encontrado");
+      return;
+    }
     addItemMutation.mutate({
       playlist_id: playlistId,
       content_id: contentId,
@@ -106,6 +110,16 @@ export default function PlaylistEditor() {
   const availableContents = contents.filter(
     c => !items.some(item => item.content_id === c.id)
   );
+
+  if (!playlistId) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl text-slate-600">Playlist não encontrada</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
