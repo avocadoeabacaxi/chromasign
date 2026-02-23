@@ -122,7 +122,7 @@ export default function Playlists() {
                     </div>
                   </div>
 
-                  <Link to={createPageUrl(`playlist-editor?id=${playlist.id}`)}>
+                  <Link to={createPageUrl(`playlisteditor?id=${playlist.id}`)}>
                     <Button className="w-full mt-2 bg-blue-600 hover:bg-blue-700">
                       <Edit className="w-4 h-4 mr-2" />
                       Adicionar Conteúdos
