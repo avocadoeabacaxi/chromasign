@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Clock, Monitor, List } from "lucide-react";
+import { Plus, Clock, Monitor, List, Edit, FileVideo } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -56,6 +56,15 @@ export default function Playlists() {
     return screen?.name || "Tela não encontrada";
   };
 
+  const { data: playlistItems = [] } = useQuery({
+    queryKey: ['playlistItems'],
+    queryFn: () => base44.entities.PlaylistItem.list()
+  });
+
+  const getPlaylistItemCount = (playlistId) => {
+    return playlistItems.filter(item => item.playlist_id === playlistId).length;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
       <div className="max-w-7xl mx-auto">
@@ -72,25 +81,25 @@ export default function Playlists() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {playlists.map((playlist) => (
-            <Link key={playlist.id} to={createPageUrl(`/playlist-editor?id=${playlist.id}`)}>
-              <Card className="hover:shadow-lg transition-all cursor-pointer">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-blue-100 p-2 rounded-lg">
-                        <List className="w-5 h-5 text-blue-600" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">{playlist.name}</CardTitle>
-                        <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
-                          <Monitor className="w-3 h-3" />
-                          {getScreenName(playlist.screen_id)}
-                        </p>
-                      </div>
+            <Card key={playlist.id} className="hover:shadow-lg transition-all">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-blue-100 p-2 rounded-lg">
+                      <List className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg">{playlist.name}</CardTitle>
+                      <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
+                        <Monitor className="w-3 h-3" />
+                        {getScreenName(playlist.screen_id)}
+                      </p>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm text-slate-600">
                     <Clock className="w-4 h-4" />
                     {playlist.schedule_type === 'allday' ? (
@@ -99,14 +108,29 @@ export default function Playlists() {
                       <span>{playlist.start_hour}h - {playlist.end_hour}h</span>
                     )}
                   </div>
-                  <div className={`mt-3 text-xs px-2 py-1 rounded-full inline-block ${
-                    playlist.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                  }`}>
-                    {playlist.active ? 'Ativa' : 'Inativa'}
+                  
+                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                    <FileVideo className="w-4 h-4" />
+                    <span>{getPlaylistItemCount(playlist.id)} conteúdos</span>
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
+
+                  <div className="flex items-center gap-2">
+                    <div className={`text-xs px-2 py-1 rounded-full ${
+                      playlist.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                    }`}>
+                      {playlist.active ? 'Ativa' : 'Inativa'}
+                    </div>
+                  </div>
+
+                  <Link to={createPageUrl(`playlist-editor?id=${playlist.id}`)}>
+                    <Button className="w-full mt-2 bg-blue-600 hover:bg-blue-700">
+                      <Edit className="w-4 h-4 mr-2" />
+                      Adicionar Conteúdos
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
           ))}
 
           {playlists.length === 0 && (
