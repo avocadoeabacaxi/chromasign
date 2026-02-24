@@ -47,24 +47,24 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import Dashboard from './pages/Dashboard';
-import Screens from './pages/Screens';
+import Channels from './pages/Channels';
 import Contents from './pages/Contents';
-import Playlists from './pages/Playlists';
+import Dashboard from './pages/Dashboard';
 import Player from './pages/Player';
 import PlaylistEditor from './pages/PlaylistEditor';
-import Channels from './pages/Channels';
+import Playlists from './pages/Playlists';
+import Screens from './pages/Screens';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Dashboard": Dashboard,
-    "Screens": Screens,
+    "Channels": Channels,
     "Contents": Contents,
-    "Playlists": Playlists,
+    "Dashboard": Dashboard,
     "Player": Player,
     "PlaylistEditor": PlaylistEditor,
-    "Channels": Channels,
+    "Playlists": Playlists,
+    "Screens": Screens,
 }
 
 export const pagesConfig = {

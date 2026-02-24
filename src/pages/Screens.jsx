@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon } from "lucide-react";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Screens() {
@@ -27,6 +27,14 @@ export default function Screens() {
       setShowDialog(false);
       setNewScreen({ name: "", location: "" });
       toast.success("Tela criada com sucesso!");
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Screen.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['screens']);
+      toast.success("Tela apagada com sucesso!");
     }
   });
 
@@ -172,6 +180,14 @@ export default function Screens() {
                       >
                         <ExternalLink className="w-3 h-3 mr-1" />
                         Abrir Player
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => deleteMutation.mutate(screen.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
