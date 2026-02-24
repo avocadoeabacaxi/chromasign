@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { Calendar, Clock, MapPin, Mic, Video, Users } from "lucide-react";
 
 export default function CalendarDisplay() {
   const [events, setEvents] = useState([]);
@@ -55,6 +55,21 @@ export default function CalendarDisplay() {
     return new Date(dateString).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   };
 
+  const isEventHappeningNow = (event) => {
+    if (!event.start.dateTime || !event.end.dateTime) return false;
+    const now = new Date();
+    const start = new Date(event.start.dateTime);
+    const end = new Date(event.end.dateTime);
+    return now >= start && now <= end;
+  };
+
+  const getEventIcon = (summary) => {
+    const lowerSummary = (summary || '').toLowerCase();
+    if (lowerSummary.includes('podcast')) return Mic;
+    if (lowerSummary.includes('captação') || lowerSummary.includes('gravação')) return Video;
+    return null;
+  };
+
   const groupEventsByDay = () => {
     const grouped = {};
     events.forEach(event => {
@@ -81,6 +96,7 @@ export default function CalendarDisplay() {
 
   const groupedEvents = groupEventsByDay();
   const now = new Date();
+  const liveEvents = events.filter(isEventHappeningNow);
 
   return (
     <div className="w-full h-full bg-gradient-to-br from-blue-900 to-blue-700 text-white p-12 overflow-auto">
@@ -95,6 +111,71 @@ export default function CalendarDisplay() {
             {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
+
+        {/* Live Events - Happening Now */}
+        {liveEvents.length > 0 && (
+          <div className="mb-12">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+              <h2 className="text-4xl font-bold text-red-300">AO VIVO AGORA</h2>
+            </div>
+            <div className={`grid gap-6 ${liveEvents.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {liveEvents.map((event, idx) => {
+                const Icon = getEventIcon(event.summary);
+                const attendees = event.attendees || [];
+                return (
+                  <div
+                    key={idx}
+                    className="bg-gradient-to-br from-red-500 to-red-700 rounded-3xl p-8 shadow-2xl border-4 border-red-400 animate-pulse"
+                  >
+                    <div className="flex items-start gap-6">
+                      {Icon && (
+                        <div className="flex-shrink-0">
+                          <Icon className="w-16 h-16 text-white animate-bounce" />
+                        </div>
+                      )}
+                      <div className="flex-1">
+                        <h3 className="text-3xl font-bold mb-3 text-white">{event.summary || "Sem título"}</h3>
+                        <div className="flex items-center gap-3 text-red-100 mb-4">
+                          <Clock className="w-5 h-5" />
+                          <span className="text-xl">
+                            {formatTime(event.start.dateTime)} - {formatTime(event.end.dateTime)}
+                          </span>
+                        </div>
+                        {event.location && (
+                          <div className="flex items-center gap-2 text-red-100 mb-4">
+                            <MapPin className="w-5 h-5" />
+                            <span className="text-lg">{event.location}</span>
+                          </div>
+                        )}
+                        {attendees.length > 0 && (
+                          <div className="mt-4 pt-4 border-t border-red-400">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Users className="w-5 h-5 text-red-200" />
+                              <span className="text-sm font-semibold text-red-200">Participantes:</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {attendees.slice(0, 5).map((attendee, i) => (
+                                <span key={i} className="text-sm bg-red-600/50 px-3 py-1 rounded-full text-white">
+                                  {attendee.email?.split('@')[0] || attendee.displayName}
+                                </span>
+                              ))}
+                              {attendees.length > 5 && (
+                                <span className="text-sm bg-red-600/50 px-3 py-1 rounded-full text-white">
+                                  +{attendees.length - 5}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Events by day */}
         {error ? (
@@ -121,6 +202,12 @@ export default function CalendarDisplay() {
                   <div className="space-y-4">
                     {dayEvents.map((event, idx) => {
                       const hasTime = event.start.dateTime;
+                      const isLive = isEventHappeningNow(event);
+                      const Icon = getEventIcon(event.summary);
+                      const attendees = event.attendees || [];
+                      
+                      if (isLive) return null; // Skip if already shown in live section
+                      
                       return (
                         <div
                           key={idx}
@@ -140,14 +227,37 @@ export default function CalendarDisplay() {
                               </div>
                             )}
                             <div className="flex-1">
-                              <h3 className="text-2xl font-semibold mb-2">{event.summary || "Sem título"}</h3>
+                              <div className="flex items-center gap-3 mb-2">
+                                {Icon && <Icon className="w-6 h-6 text-blue-300 animate-pulse" />}
+                                <h3 className="text-2xl font-semibold">{event.summary || "Sem título"}</h3>
+                              </div>
                               {event.description && (
                                 <p className="text-blue-100 mb-3 line-clamp-2">{event.description}</p>
                               )}
                               {event.location && (
-                                <div className="flex items-center gap-2 text-blue-200">
+                                <div className="flex items-center gap-2 text-blue-200 mb-3">
                                   <MapPin className="w-5 h-5" />
                                   <span>{event.location}</span>
+                                </div>
+                              )}
+                              {attendees.length > 0 && (
+                                <div className="mt-3 pt-3 border-t border-white/20">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <Users className="w-4 h-4 text-blue-300" />
+                                    <span className="text-xs font-semibold text-blue-300">Participantes:</span>
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {attendees.slice(0, 4).map((attendee, i) => (
+                                      <span key={i} className="text-xs bg-white/10 px-2 py-1 rounded-full text-blue-200">
+                                        {attendee.email?.split('@')[0] || attendee.displayName}
+                                      </span>
+                                    ))}
+                                    {attendees.length > 4 && (
+                                      <span className="text-xs bg-white/10 px-2 py-1 rounded-full text-blue-200">
+                                        +{attendees.length - 4}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               )}
                             </div>
