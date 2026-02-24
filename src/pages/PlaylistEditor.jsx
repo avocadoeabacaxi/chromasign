@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { GripVertical, Plus, Trash2, Save, Play, X, Eye } from "lucide-react";
+import { GripVertical, Plus, Trash2, Save, Play, X, Eye, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { toast } from "sonner";
@@ -17,6 +17,8 @@ export default function PlaylistEditor() {
   const [items, setItems] = useState([]);
   const [showDialog, setShowDialog] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const [editingDuration, setEditingDuration] = useState(null);
+  const [newDuration, setNewDuration] = useState("");
   const queryClient = useQueryClient();
 
   const { data: playlist } = useQuery({
@@ -87,6 +89,17 @@ export default function PlaylistEditor() {
     }
   });
 
+  const updateDurationMutation = useMutation({
+    mutationFn: ({ itemId, duration }) => 
+      base44.entities.PlaylistItem.update(itemId, { duration_override: duration }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlistItems', playlistId]);
+      setEditingDuration(null);
+      setNewDuration("");
+      toast.success("Duração atualizada!");
+    }
+  });
+
   const exportToPlayerMutation = useMutation({
     mutationFn: async () => {
       if (!playlist?.screen_id) {
@@ -130,6 +143,20 @@ export default function PlaylistEditor() {
   const availableContents = contents.filter(
     c => !items.some(item => item.content_id === c.id)
   );
+
+  const handleEditDuration = (item) => {
+    setEditingDuration(item.id);
+    setNewDuration((item.duration_override || item.content?.duration || 0).toString());
+  };
+
+  const handleSaveDuration = (itemId) => {
+    const duration = parseInt(newDuration);
+    if (isNaN(duration) || duration <= 0) {
+      toast.error("Digite uma duração válida em segundos");
+      return;
+    }
+    updateDurationMutation.mutate({ itemId, duration });
+  };
 
   if (!playlistId) {
     return (
@@ -213,9 +240,44 @@ export default function PlaylistEditor() {
                               <div className="flex-1">
                                 <p className="font-medium text-slate-900">{item.content?.title}</p>
                                 <p className="text-sm text-slate-500 capitalize">
-                                  {item.content?.type} • {item.content?.duration || 0}s
+                                  {item.content?.type}
                                 </p>
                               </div>
+                              {editingDuration === item.id ? (
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="number"
+                                    value={newDuration}
+                                    onChange={(e) => setNewDuration(e.target.value)}
+                                    className="w-20 px-2 py-1 border rounded text-sm"
+                                    placeholder="seg"
+                                    autoFocus
+                                  />
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleSaveDuration(item.id)}
+                                  >
+                                    Salvar
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => setEditingDuration(null)}
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleEditDuration(item)}
+                                  className="gap-2"
+                                >
+                                  <Clock className="w-4 h-4" />
+                                  {item.duration_override || item.content?.duration || 0}s
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -305,7 +367,7 @@ export default function PlaylistEditor() {
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{item.content?.title}</p>
                             <p className="text-xs text-slate-400 capitalize">
-                              {item.content?.type} • {item.content?.duration || 0}s
+                              {item.content?.type} • {item.duration_override || item.content?.duration || 0}s
                             </p>
                           </div>
                         </div>
