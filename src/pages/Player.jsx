@@ -13,6 +13,7 @@ export default function Player() {
   const [currentContent, setCurrentContent] = useState(null);
   const [playlistItems, setPlaylistItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   // Check if already paired
   useEffect(() => {
@@ -42,13 +43,20 @@ export default function Player() {
   useEffect(() => {
     if (!screen?.current_playlist_id) return;
     loadPlaylist(screen.current_playlist_id);
-    
-    const interval = setInterval(() => {
-      rotateContent();
-    }, 5000); // Check every 5s
+  }, [screen?.current_playlist_id]);
 
-    return () => clearInterval(interval);
-  }, [screen?.current_playlist_id, playlistItems, currentIndex]);
+  // Rotate content based on duration
+  useEffect(() => {
+    if (playlistItems.length === 0 || !currentContent) return;
+    
+    const duration = (currentContent.duration_override || currentContent.content?.duration || 10) * 1000;
+    
+    const timer = setTimeout(() => {
+      rotateContent();
+    }, duration);
+
+    return () => clearTimeout(timer);
+  }, [currentContent, playlistItems]);
 
   const loadScreen = async (screenId) => {
     try {
@@ -93,9 +101,17 @@ export default function Player() {
   const rotateContent = () => {
     if (playlistItems.length === 0) return;
     
-    const nextIndex = (currentIndex + 1) % playlistItems.length;
-    setCurrentIndex(nextIndex);
-    setCurrentContent(playlistItems[nextIndex]);
+    setIsTransitioning(true);
+    
+    setTimeout(() => {
+      const nextIndex = (currentIndex + 1) % playlistItems.length;
+      setCurrentIndex(nextIndex);
+      setCurrentContent(playlistItems[nextIndex]);
+      
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 50);
+    }, 500);
   };
 
   const handlePair = async () => {
@@ -234,11 +250,16 @@ export default function Player() {
   }
 
   return (
-    <div className="w-screen h-screen bg-black overflow-hidden">
-      {renderContent()}
+    <div className="w-screen h-screen bg-black overflow-hidden relative">
+      <div 
+        className="absolute inset-0 transition-opacity duration-500"
+        style={{ opacity: isTransitioning ? 0 : 1 }}
+      >
+        {renderContent()}
+      </div>
       
       {/* Status indicator */}
-      <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-lg text-white text-sm">
+      <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-lg text-white text-sm z-10">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
           <span>{screen.name}</span>
