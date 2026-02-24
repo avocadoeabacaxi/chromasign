@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar } from "lucide-react";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Contents() {
@@ -74,7 +74,7 @@ export default function Contents() {
       toast.error("Digite o título");
       return;
     }
-    if (newContent.type !== 'html' && newContent.type !== 'calendar' && !newContent.file_url) {
+    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && !newContent.file_url) {
       toast.error("Faça upload do arquivo");
       return;
     }
@@ -91,6 +91,7 @@ export default function Contents() {
       case 'html': return <Globe className="w-5 h-5 text-purple-600" />;
       case 'image': return <ImageIcon className="w-5 h-5 text-green-600" />;
       case 'calendar': return <Calendar className="w-5 h-5 text-orange-600" />;
+      case 'instagram': return <Instagram className="w-5 h-5 text-pink-600" />;
       default: return <FileVideo className="w-5 h-5" />;
     }
   };
@@ -101,6 +102,7 @@ export default function Contents() {
       case 'html': return 'bg-purple-100';
       case 'image': return 'bg-green-100';
       case 'calendar': return 'bg-orange-100';
+      case 'instagram': return 'bg-pink-100';
       default: return 'bg-gray-100';
     }
   };
@@ -205,6 +207,7 @@ export default function Contents() {
                   <SelectItem value="html">HTML</SelectItem>
                   <SelectItem value="image">Imagem</SelectItem>
                   <SelectItem value="calendar">Agenda Google Calendar</SelectItem>
+                  <SelectItem value="instagram">Instagram Stats</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -215,6 +218,14 @@ export default function Contents() {
                 <p className="text-sm text-slate-600">
                   Este conteúdo exibirá automaticamente os eventos do Google Calendar<br/>
                   dos próximos 3 dias de forma visual e organizada.
+                </p>
+              </div>
+            ) : newContent.type === 'instagram' ? (
+              <div className="border-2 border-dashed rounded-lg p-6 text-center bg-pink-50">
+                <Instagram className="w-12 h-12 text-pink-600 mx-auto mb-3" />
+                <p className="text-sm text-slate-600">
+                  Este conteúdo exibirá estatísticas do Instagram em tempo real<br/>
+                  com animação de fogos quando houver novos seguidores! 🎉
                 </p>
               </div>
             ) : newContent.type === 'html' ? (
