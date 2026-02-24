@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Clock, Monitor, List, Edit, FileVideo } from "lucide-react";
+import { Plus, Clock, Monitor, List, Edit, FileVideo, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -40,6 +40,14 @@ export default function Playlists() {
       setShowDialog(false);
       setNewPlaylist({ name: "", screen_id: "", schedule_type: "allday", start_hour: 0, end_hour: 23 });
       toast.success("Playlist criada com sucesso!");
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Playlist.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlists']);
+      toast.success("Playlist apagada com sucesso!");
     }
   });
 
@@ -122,12 +130,21 @@ export default function Playlists() {
                     </div>
                   </div>
 
-                  <Link to={createPageUrl(`playlisteditor?id=${playlist.id}`)}>
-                    <Button className="w-full mt-2 bg-blue-600 hover:bg-blue-700">
-                      <Edit className="w-4 h-4 mr-2" />
-                      Adicionar Conteúdos
+                  <div className="flex gap-2 mt-2">
+                    <Link to={createPageUrl(`playlisteditor?id=${playlist.id}`)} className="flex-1">
+                      <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                        <Edit className="w-4 h-4 mr-2" />
+                        Editar
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                      onClick={() => deleteMutation.mutate(playlist.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </Button>
-                  </Link>
+                  </div>
                 </div>
               </CardContent>
             </Card>
