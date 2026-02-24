@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Monitor, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import CalendarDisplay from "../components/CalendarDisplay";
 
 export default function Player() {
   const [pairingCode, setPairingCode] = useState("");
@@ -198,6 +199,8 @@ export default function Player() {
             dangerouslySetInnerHTML={{ __html: content.html_content }}
           />
         );
+      case 'calendar':
+        return <CalendarDisplay key={content.id} />;
       default:
         return null;
     }

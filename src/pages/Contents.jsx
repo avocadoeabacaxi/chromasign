@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2 } from "lucide-react";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Contents() {
@@ -74,7 +74,7 @@ export default function Contents() {
       toast.error("Digite o título");
       return;
     }
-    if (newContent.type !== 'html' && !newContent.file_url) {
+    if (newContent.type !== 'html' && newContent.type !== 'calendar' && !newContent.file_url) {
       toast.error("Faça upload do arquivo");
       return;
     }
@@ -90,6 +90,7 @@ export default function Contents() {
       case 'video': return <FileVideo className="w-5 h-5 text-blue-600" />;
       case 'html': return <Globe className="w-5 h-5 text-purple-600" />;
       case 'image': return <ImageIcon className="w-5 h-5 text-green-600" />;
+      case 'calendar': return <Calendar className="w-5 h-5 text-orange-600" />;
       default: return <FileVideo className="w-5 h-5" />;
     }
   };
@@ -99,6 +100,7 @@ export default function Contents() {
       case 'video': return 'bg-blue-100';
       case 'html': return 'bg-purple-100';
       case 'image': return 'bg-green-100';
+      case 'calendar': return 'bg-orange-100';
       default: return 'bg-gray-100';
     }
   };
@@ -202,11 +204,20 @@ export default function Contents() {
                   <SelectItem value="video">Vídeo</SelectItem>
                   <SelectItem value="html">HTML</SelectItem>
                   <SelectItem value="image">Imagem</SelectItem>
+                  <SelectItem value="calendar">Agenda Google Calendar</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            {newContent.type === 'html' ? (
+            {newContent.type === 'calendar' ? (
+              <div className="border-2 border-dashed rounded-lg p-6 text-center bg-orange-50">
+                <Calendar className="w-12 h-12 text-orange-600 mx-auto mb-3" />
+                <p className="text-sm text-slate-600">
+                  Este conteúdo exibirá automaticamente os eventos do Google Calendar<br/>
+                  dos próximos 3 dias de forma visual e organizada.
+                </p>
+              </div>
+            ) : newContent.type === 'html' ? (
               <div>
                 <Label htmlFor="html">Conteúdo HTML</Label>
                 <Textarea
