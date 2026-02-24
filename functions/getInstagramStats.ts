@@ -2,8 +2,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 Deno.serve(async (req) => {
     try {
-        const base44 = createClientFromRequest(req);
-        
         const accessToken = Deno.env.get("INSTAGRAM_ACCESS_TOKEN");
         const userId = Deno.env.get("INSTAGRAM_USER_ID");
 
