@@ -144,13 +144,7 @@ export default function InstagramDisplay() {
           </p>
         </div>
 
-        {/* Posts Count */}
-        <div className="flex justify-center gap-8">
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl px-12 py-6 border-2 border-white/20">
-            <p className="text-5xl font-bold text-white mb-2">{stats.media_count}</p>
-            <p className="text-2xl text-white/80">Posts</p>
-          </div>
-        </div>
+
       </div>
     </div>
   );
