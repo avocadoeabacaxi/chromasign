@@ -14,10 +14,13 @@ export default function CalendarDisplay() {
 
   const loadEvents = async () => {
     try {
-      const { data } = await base44.functions.invoke('getCalendarEvents');
-      setEvents(data.events || []);
+      const response = await base44.functions.invoke('getCalendarEvents');
+      const eventsList = response.data?.events || [];
+      console.log("Eventos carregados:", eventsList);
+      setEvents(eventsList);
     } catch (error) {
       console.error("Erro ao carregar eventos:", error);
+      setEvents([]);
     } finally {
       setLoading(false);
     }
