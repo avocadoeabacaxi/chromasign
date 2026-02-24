@@ -7,7 +7,12 @@ Deno.serve(async (req) => {
         const username = Deno.env.get("INSTAGRAM_USERNAME") || "instagram";
 
         const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-            prompt: `Busque informações do perfil público do Instagram @${username}. Retorne APENAS números reais e atualizados do perfil.`,
+            prompt: `Acesse o perfil do Instagram https://www.instagram.com/${username}/ e extraia os seguintes dados EXATOS que aparecem na página:
+            1. Número de posts (aparece como "X posts")
+            2. Número de seguidores/followers (aparece como "X seguidores")
+            3. Nome de usuário completo
+            
+            Retorne APENAS os números exatos que você vê na página, sem estimativas ou aproximações.`,
             add_context_from_internet: true,
             response_json_schema: {
                 type: "object",
