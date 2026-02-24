@@ -2,10 +2,24 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Calendar, Clock, MapPin, Mic, Video, Users } from "lucide-react";
 
+const ATTENDEE_PHOTOS = {
+  'gabriel': 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/699cdedf90a336ec924bee9d/c00e4e42b_Gabriel.jpg',
+  'dani': 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/699cdedf90a336ec924bee9d/13523d07b_Dani.png',
+  'ludimila': 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/699cdedf90a336ec924bee9d/f9cf10744_Ludimila.png',
+  'pedro': 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/699cdedf90a336ec924bee9d/fc8422162_Pedro.png',
+  'pedronaves': 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/699cdedf90a336ec924bee9d/8368733a8_PedroNaves.png',
+  'pedro naves': 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/699cdedf90a336ec924bee9d/8368733a8_PedroNaves.png'
+};
+
 export default function CalendarDisplay() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const getAttendeePhoto = (name) => {
+    const normalizedName = name.toLowerCase().replace(/\s+/g, '');
+    return ATTENDEE_PHOTOS[normalizedName] || ATTENDEE_PHOTOS[name.toLowerCase()] || null;
+  };
 
   useEffect(() => {
     loadEvents();
@@ -158,11 +172,16 @@ export default function CalendarDisplay() {
                               {attendees.slice(0, 5).map((attendee, i) => {
                                 const name = attendee.displayName || attendee.email?.split('@')[0] || 'Convidado';
                                 const initial = name.charAt(0).toUpperCase();
+                                const photo = getAttendeePhoto(name);
                                 return (
                                   <div key={i} className="flex items-center gap-2 bg-red-600/40 px-3 py-2 rounded-full">
-                                    <div className="w-8 h-8 rounded-full bg-red-800 flex items-center justify-center text-white font-bold text-sm">
-                                      {initial}
-                                    </div>
+                                    {photo ? (
+                                      <img src={photo} alt={name} className="w-8 h-8 rounded-full object-cover border-2 border-white" />
+                                    ) : (
+                                      <div className="w-8 h-8 rounded-full bg-red-800 flex items-center justify-center text-white font-bold text-sm">
+                                        {initial}
+                                      </div>
+                                    )}
                                     <span className="text-sm text-white font-medium">{name}</span>
                                   </div>
                                 );
@@ -259,11 +278,16 @@ export default function CalendarDisplay() {
                                     {attendees.slice(0, 4).map((attendee, i) => {
                                       const name = attendee.displayName || attendee.email?.split('@')[0] || 'Convidado';
                                       const initial = name.charAt(0).toUpperCase();
+                                      const photo = getAttendeePhoto(name);
                                       return (
                                         <div key={i} className="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-full">
-                                          <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xs">
-                                            {initial}
-                                          </div>
+                                          {photo ? (
+                                            <img src={photo} alt={name} className="w-6 h-6 rounded-full object-cover border border-white" />
+                                          ) : (
+                                            <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xs">
+                                              {initial}
+                                            </div>
+                                          )}
                                           <span className="text-xs text-blue-200">{name}</span>
                                         </div>
                                       );
