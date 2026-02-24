@@ -21,6 +21,13 @@ export default function CalendarDisplay() {
     return ATTENDEE_PHOTOS[normalizedName] || ATTENDEE_PHOTOS[name.toLowerCase()] || null;
   };
 
+  const formatName = (name) => {
+    return name
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
   useEffect(() => {
     loadEvents();
     const interval = setInterval(loadEvents, 60000); // Atualiza a cada minuto
@@ -170,9 +177,10 @@ export default function CalendarDisplay() {
                             </div>
                             <div className="flex flex-wrap gap-3">
                               {attendees.slice(0, 5).map((attendee, i) => {
-                                const name = attendee.displayName || attendee.email?.split('@')[0] || 'Convidado';
+                                const rawName = attendee.displayName || attendee.email?.split('@')[0] || 'Convidado';
+                                const name = formatName(rawName);
                                 const initial = name.charAt(0).toUpperCase();
-                                const photo = getAttendeePhoto(name);
+                                const photo = getAttendeePhoto(rawName);
                                 return (
                                   <div key={i} className="flex items-center gap-2 bg-red-600/40 px-3 py-2 rounded-full">
                                     {photo ? (
@@ -276,9 +284,10 @@ export default function CalendarDisplay() {
                                   </div>
                                   <div className="flex flex-wrap gap-2">
                                     {attendees.slice(0, 4).map((attendee, i) => {
-                                      const name = attendee.displayName || attendee.email?.split('@')[0] || 'Convidado';
+                                      const rawName = attendee.displayName || attendee.email?.split('@')[0] || 'Convidado';
+                                      const name = formatName(rawName);
                                       const initial = name.charAt(0).toUpperCase();
-                                      const photo = getAttendeePhoto(name);
+                                      const photo = getAttendeePhoto(rawName);
                                       return (
                                         <div key={i} className="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-full">
                                           {photo ? (
