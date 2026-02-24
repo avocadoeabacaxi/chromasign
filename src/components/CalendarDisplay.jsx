@@ -5,6 +5,7 @@ import { Calendar, Clock, MapPin } from "lucide-react";
 export default function CalendarDisplay() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     loadEvents();
@@ -14,12 +15,21 @@ export default function CalendarDisplay() {
 
   const loadEvents = async () => {
     try {
+      console.log("Iniciando busca de eventos...");
       const response = await base44.functions.invoke('getCalendarEvents');
+      console.log("Resposta completa:", response);
+      console.log("response.data:", response.data);
+      
       const eventsList = response.data?.events || [];
-      console.log("Eventos carregados:", eventsList);
+      console.log("Lista de eventos:", eventsList);
+      console.log("Número de eventos:", eventsList.length);
+      
       setEvents(eventsList);
+      setError(null);
     } catch (error) {
       console.error("Erro ao carregar eventos:", error);
+      console.error("Detalhes do erro:", error.message);
+      setError(error.message);
       setEvents([]);
     } finally {
       setLoading(false);
@@ -87,10 +97,17 @@ export default function CalendarDisplay() {
         </div>
 
         {/* Events by day */}
-        {Object.entries(groupedEvents).length === 0 ? (
+        {error ? (
+          <div className="text-center py-20">
+            <Calendar className="w-24 h-24 mx-auto mb-6 text-red-300" />
+            <p className="text-3xl text-red-200">Erro ao carregar eventos</p>
+            <p className="text-lg text-red-300 mt-2">{error}</p>
+          </div>
+        ) : Object.entries(groupedEvents).length === 0 ? (
           <div className="text-center py-20">
             <Calendar className="w-24 h-24 mx-auto mb-6 text-blue-300" />
             <p className="text-3xl text-blue-200">Nenhum evento nos próximos dias</p>
+            <p className="text-sm text-blue-300 mt-2">Total de eventos: {events.length}</p>
           </div>
         ) : (
           <div className="space-y-10">
