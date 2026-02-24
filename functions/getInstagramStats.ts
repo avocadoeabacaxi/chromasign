@@ -2,30 +2,27 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 Deno.serve(async (req) => {
     try {
-        const accessToken = Deno.env.get("INSTAGRAM_ACCESS_TOKEN");
-        const userId = Deno.env.get("INSTAGRAM_USER_ID");
+        const base44 = createClientFromRequest(req);
+        
+        const username = Deno.env.get("INSTAGRAM_USERNAME") || "instagram";
 
-        if (!accessToken || !userId) {
-            return Response.json({ 
-                error: 'Instagram credentials not configured' 
-            }, { status: 500 });
-        }
-
-        const response = await fetch(
-            `https://graph.instagram.com/${userId}?fields=followers_count,media_count,username&access_token=${accessToken}`
-        );
-
-        if (!response.ok) {
-            const error = await response.json();
-            return Response.json({ error: error.error?.message || 'Instagram API error' }, { status: 500 });
-        }
-
-        const data = await response.json();
+        const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+            prompt: `Busque informações do perfil público do Instagram @${username}. Retorne APENAS números reais e atualizados do perfil.`,
+            add_context_from_internet: true,
+            response_json_schema: {
+                type: "object",
+                properties: {
+                    followers_count: { type: "number" },
+                    media_count: { type: "number" },
+                    username: { type: "string" }
+                }
+            }
+        });
 
         return Response.json({
-            followers_count: data.followers_count,
-            media_count: data.media_count,
-            username: data.username
+            followers_count: result.followers_count || 0,
+            media_count: result.media_count || 0,
+            username: result.username || username
         });
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
