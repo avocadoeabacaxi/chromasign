@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2 } from "lucide-react";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Contents() {
@@ -42,6 +42,14 @@ export default function Contents() {
       setShowDialog(false);
       setNewContent({ title: "", type: "video", duration: 10, channel_id: "", html_content: "" });
       toast.success("Conteúdo criado com sucesso!");
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Content.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['contents']);
+      toast.success("Conteúdo apagado com sucesso!");
     }
   });
 
@@ -137,10 +145,19 @@ export default function Contents() {
               </div>
               <CardContent className="pt-4">
                 <h3 className="font-semibold text-slate-900 mb-2">{content.title}</h3>
-                <div className="flex justify-between items-center text-sm text-slate-500">
+                <div className="flex justify-between items-center text-sm text-slate-500 mb-3">
                   <span>{content.duration || 0}s</span>
                   <span className="capitalize">{content.type}</span>
                 </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-red-600 hover:bg-red-50 hover:text-red-700"
+                  onClick={() => deleteMutation.mutate(content.id)}
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Apagar
+                </Button>
               </CardContent>
             </Card>
           ))}
