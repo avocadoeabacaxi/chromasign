@@ -188,17 +188,10 @@ export default function CalendarDisplay() {
         </div>
       )}
 
-      {/* Header - Centralizado */}
-      <div className="text-center mb-6">
-        <div className="flex items-center justify-center gap-4 mb-3">
-          <Calendar className="w-16 h-16" />
-          <h1 className="text-6xl font-bold">Agenda</h1>
-          <Calendar className="w-16 h-16" />
-        </div>
-        <p className="text-3xl text-blue-200">
-          {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </p>
-      </div>
+      {/* Título Próximos Eventos */}
+      <h2 className="text-4xl font-bold text-center mb-6">
+        {liveEvents.length > 0 ? 'PRÓXIMOS EVENTOS' : 'PRÓXIMOS EVENTOS DOS DIAS'}
+      </h2>
 
       {/* Próximos Eventos - 4 Quadrados */}
       <div className="flex-1 grid grid-cols-2 gap-6 mb-8">
