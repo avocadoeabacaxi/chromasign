@@ -6,12 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash2, Upload, Cake } from "lucide-react";
+import { Plus, Trash2, Upload, Cake, Edit } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Birthdays() {
   const [showDialog, setShowDialog] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [editingBirthday, setEditingBirthday] = useState(null);
   const [newBirthday, setNewBirthday] = useState({
     name: "",
     birth_date: "",
@@ -30,8 +31,20 @@ export default function Birthdays() {
     onSuccess: () => {
       queryClient.invalidateQueries(['birthdays']);
       setShowDialog(false);
+      setEditingBirthday(null);
       setNewBirthday({ name: "", birth_date: "", photo_url: "" });
       toast.success("Aniversariante adicionado!");
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Birthday.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['birthdays']);
+      setShowDialog(false);
+      setEditingBirthday(null);
+      setNewBirthday({ name: "", birth_date: "", photo_url: "" });
+      toast.success("Aniversariante atualizado!");
     }
   });
 
@@ -48,8 +61,8 @@ export default function Birthdays() {
     if (!file) return;
 
     setUploading(true);
-    const { data } = await base44.integrations.Core.UploadFile({ file });
-    setNewBirthday({ ...newBirthday, photo_url: data.file_url });
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    setNewBirthday({ ...newBirthday, photo_url: file_url });
     setUploading(false);
     toast.success("Foto enviada!");
   };
@@ -60,7 +73,27 @@ export default function Birthdays() {
       toast.error("Preencha nome e data de nascimento");
       return;
     }
-    createMutation.mutate(newBirthday);
+    if (editingBirthday) {
+      updateMutation.mutate({ id: editingBirthday.id, data: newBirthday });
+    } else {
+      createMutation.mutate(newBirthday);
+    }
+  };
+
+  const handleEdit = (birthday) => {
+    setEditingBirthday(birthday);
+    setNewBirthday({
+      name: birthday.name,
+      birth_date: birthday.birth_date,
+      photo_url: birthday.photo_url || ""
+    });
+    setShowDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    setEditingBirthday(null);
+    setNewBirthday({ name: "", birth_date: "", photo_url: "" });
   };
 
   const formatDate = (dateString) => {
@@ -85,37 +118,48 @@ export default function Birthdays() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {birthdays.map((birthday) => (
-            <Card key={birthday.id} className="overflow-hidden hover:shadow-xl transition-shadow">
-              <CardContent className="p-0">
-                <div className="aspect-square bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center relative">
-                  {birthday.photo_url ? (
-                    <img
-                      src={birthday.photo_url}
-                      alt={birthday.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Cake className="w-20 h-20 text-pink-300" />
-                  )}
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    className="absolute top-2 right-2"
-                    onClick={() => deleteMutation.mutate(birthday.id)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+        <Card>
+          <CardContent className="p-0">
+            <div className="divide-y">
+              {birthdays.map((birthday) => (
+                <div key={birthday.id} className="flex items-center gap-4 p-4 hover:bg-slate-50 transition-colors">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {birthday.photo_url ? (
+                      <img
+                        src={birthday.photo_url}
+                        alt={birthday.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Cake className="w-8 h-8 text-pink-400" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-slate-900">{birthday.name}</h3>
+                    <p className="text-sm text-pink-600">🎂 {formatDate(birthday.birth_date)}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => handleEdit(birthday)}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="text-red-600 hover:bg-red-50"
+                      onClick={() => deleteMutation.mutate(birthday.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
-                <div className="p-4 text-center">
-                  <h3 className="font-bold text-lg text-slate-900">{birthday.name}</h3>
-                  <p className="text-sm text-pink-600 mt-1">🎂 {formatDate(birthday.birth_date)}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         {birthdays.length === 0 && (
           <div className="text-center py-20">
@@ -127,10 +171,10 @@ export default function Birthdays() {
           </div>
         )}
 
-        <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <Dialog open={showDialog} onOpenChange={handleCloseDialog}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Adicionar Aniversariante</DialogTitle>
+              <DialogTitle>{editingBirthday ? 'Editar' : 'Adicionar'} Aniversariante</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -166,11 +210,11 @@ export default function Birthdays() {
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>
+                <Button type="button" variant="outline" onClick={handleCloseDialog}>
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={createMutation.isPending}>
-                  Adicionar
+                <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                  {editingBirthday ? 'Salvar' : 'Adicionar'}
                 </Button>
               </div>
             </form>
