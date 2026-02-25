@@ -193,6 +193,7 @@ export default function CalendarDisplay() {
         <div className="flex items-center justify-center gap-4 mb-3">
           <Calendar className="w-16 h-16" />
           <h1 className="text-6xl font-bold">Agenda</h1>
+          <Calendar className="w-16 h-16" />
         </div>
         <p className="text-3xl text-blue-200">
           {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
