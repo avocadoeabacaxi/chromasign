@@ -54,6 +54,7 @@ import Player from './pages/Player';
 import PlaylistEditor from './pages/PlaylistEditor';
 import Playlists from './pages/Playlists';
 import Screens from './pages/Screens';
+import Birthdays from './pages/Birthdays';
 import __Layout from './Layout.jsx';
 
 
@@ -65,6 +66,7 @@ export const PAGES = {
     "PlaylistEditor": PlaylistEditor,
     "Playlists": Playlists,
     "Screens": Screens,
+    "Birthdays": Birthdays,
 }
 
 export const pagesConfig = {
