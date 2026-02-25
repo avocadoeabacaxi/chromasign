@@ -92,6 +92,7 @@ export default function Contents() {
       case 'image': return <ImageIcon className="w-5 h-5 text-green-600" />;
       case 'calendar': return <Calendar className="w-5 h-5 text-orange-600" />;
       case 'instagram': return <Instagram className="w-5 h-5 text-pink-600" />;
+      case 'birthday': return <Cake className="w-5 h-5 text-rose-600" />;
       default: return <FileVideo className="w-5 h-5" />;
     }
   };
@@ -103,6 +104,7 @@ export default function Contents() {
       case 'image': return 'bg-green-100';
       case 'calendar': return 'bg-orange-100';
       case 'instagram': return 'bg-pink-100';
+      case 'birthday': return 'bg-rose-100';
       default: return 'bg-gray-100';
     }
   };
@@ -208,6 +210,7 @@ export default function Contents() {
                   <SelectItem value="image">Imagem</SelectItem>
                   <SelectItem value="calendar">Agenda Google Calendar</SelectItem>
                   <SelectItem value="instagram">Instagram Stats</SelectItem>
+                  <SelectItem value="birthday">Aniversariantes do Mês</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -226,6 +229,14 @@ export default function Contents() {
                 <p className="text-sm text-slate-600">
                   Este conteúdo exibirá estatísticas do Instagram em tempo real<br/>
                   com animação de fogos quando houver novos seguidores! 🎉
+                </p>
+              </div>
+            ) : newContent.type === 'birthday' ? (
+              <div className="border-2 border-dashed rounded-lg p-6 text-center bg-rose-50">
+                <Cake className="w-12 h-12 text-rose-600 mx-auto mb-3" />
+                <p className="text-sm text-slate-600">
+                  Exibe os aniversariantes do mês atual com fogos no dia do aniversário! 🎂<br/>
+                  Gerencie os aniversariantes na página "Aniversários".
                 </p>
               </div>
             ) : newContent.type === 'html' ? (
