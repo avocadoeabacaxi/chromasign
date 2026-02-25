@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram, Cake } from "lucide-react";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram, Cake, LayoutDashboard } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Contents() {
@@ -74,7 +74,7 @@ export default function Contents() {
       toast.error("Digite o título");
       return;
     }
-    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && newContent.type !== 'birthday' && !newContent.file_url) {
+    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && newContent.type !== 'birthday' && newContent.type !== 'designer' && !newContent.file_url) {
       toast.error("Faça upload do arquivo");
       return;
     }
@@ -93,6 +93,7 @@ export default function Contents() {
       case 'calendar': return <Calendar className="w-5 h-5 text-orange-600" />;
       case 'instagram': return <Instagram className="w-5 h-5 text-pink-600" />;
       case 'birthday': return <Cake className="w-5 h-5 text-rose-600" />;
+      case 'designer': return <LayoutDashboard className="w-5 h-5 text-indigo-600" />;
       default: return <FileVideo className="w-5 h-5" />;
     }
   };
@@ -105,6 +106,7 @@ export default function Contents() {
       case 'calendar': return 'bg-orange-100';
       case 'instagram': return 'bg-pink-100';
       case 'birthday': return 'bg-rose-100';
+      case 'designer': return 'bg-indigo-100';
       default: return 'bg-gray-100';
     }
   };
@@ -211,6 +213,7 @@ export default function Contents() {
                   <SelectItem value="calendar">Agenda Google Calendar</SelectItem>
                   <SelectItem value="instagram">Instagram Stats</SelectItem>
                   <SelectItem value="birthday">Aniversariantes do Mês</SelectItem>
+                  <SelectItem value="designer">Dashboard Designer</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -237,6 +240,14 @@ export default function Contents() {
                 <p className="text-sm text-slate-600">
                   Exibe os aniversariantes do mês atual com fogos no dia do aniversário! 🎂<br/>
                   Gerencie os aniversariantes na página "Aniversários".
+                </p>
+              </div>
+            ) : newContent.type === 'designer' ? (
+              <div className="border-2 border-dashed rounded-lg p-6 text-center bg-indigo-50">
+                <LayoutDashboard className="w-12 h-12 text-indigo-600 mx-auto mb-3" />
+                <p className="text-sm text-slate-600">
+                  Exibe o dashboard de métricas do designer com indicadores de demanda,<br/>
+                  tarefas finalizadas e gargalos. Atualizado diariamente à meia-noite! 📊
                 </p>
               </div>
             ) : newContent.type === 'html' ? (
