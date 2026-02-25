@@ -51,11 +51,11 @@ import Birthdays from './pages/Birthdays';
 import Channels from './pages/Channels';
 import Contents from './pages/Contents';
 import Dashboard from './pages/Dashboard';
+import DesignerDashboard from './pages/DesignerDashboard';
 import Player from './pages/Player';
 import PlaylistEditor from './pages/PlaylistEditor';
 import Playlists from './pages/Playlists';
 import Screens from './pages/Screens';
-import DesignerDashboard from './pages/DesignerDashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -64,11 +64,11 @@ export const PAGES = {
     "Channels": Channels,
     "Contents": Contents,
     "Dashboard": Dashboard,
+    "DesignerDashboard": DesignerDashboard,
     "Player": Player,
     "PlaylistEditor": PlaylistEditor,
     "Playlists": Playlists,
     "Screens": Screens,
-    "DesignerDashboard": DesignerDashboard,
 }
 
 export const pagesConfig = {
