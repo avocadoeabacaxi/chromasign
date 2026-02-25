@@ -47,6 +47,7 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
+import Birthdays from './pages/Birthdays';
 import Channels from './pages/Channels';
 import Contents from './pages/Contents';
 import Dashboard from './pages/Dashboard';
@@ -54,11 +55,12 @@ import Player from './pages/Player';
 import PlaylistEditor from './pages/PlaylistEditor';
 import Playlists from './pages/Playlists';
 import Screens from './pages/Screens';
-import Birthdays from './pages/Birthdays';
+import DesignerDashboard from './pages/DesignerDashboard';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
+    "Birthdays": Birthdays,
     "Channels": Channels,
     "Contents": Contents,
     "Dashboard": Dashboard,
@@ -66,7 +68,7 @@ export const PAGES = {
     "PlaylistEditor": PlaylistEditor,
     "Playlists": Playlists,
     "Screens": Screens,
-    "Birthdays": Birthdays,
+    "DesignerDashboard": DesignerDashboard,
 }
 
 export const pagesConfig = {
