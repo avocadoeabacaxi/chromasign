@@ -1,27 +1,22 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
-const FLEXHOOK_URL = 'https://001.flexhook.io/url';
-const API_KEY = '5e6b1ae7-680d-4628-ba5b-cf19997b0e5c';
-
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const today = new Date().toISOString().split('T')[0];
 
-    // Buscar todos os cards via Flexhook
-    const response = await fetch(`${FLEXHOOK_URL}?key=${API_KEY}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`Erro ao buscar cards: ${response.status}`);
+    // Buscar o último dado salvo do webhook para pegar a estrutura mais recente
+    const latestMetrics = await base44.asServiceRole.entities.DesignerMetrics.list('-created_date', 1);
+    
+    if (!latestMetrics || latestMetrics.length === 0) {
+      return Response.json({
+        success: false,
+        error: 'Nenhum dado disponível. Aguarde o webhook enviar dados.'
+      }, { status: 404 });
     }
 
-    const data = await response.json();
-    const cards = Array.isArray(data) ? data : [data];
+    const rawData = latestMetrics[0].raw_data;
+    const cards = Array.isArray(rawData) ? rawData : [rawData];
 
     // Métricas
     const columnData = {};
