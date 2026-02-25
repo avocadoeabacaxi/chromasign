@@ -8,9 +8,9 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
 
     // Buscar dados do Flexhook
-    const response = await fetch(FLEXHOOK_URL, {
+    const response = await fetch(`${FLEXHOOK_URL}?key=${API_KEY}`, {
+      method: 'GET',
       headers: {
-        'Authorization': `Bearer ${API_KEY}`,
         'Content-Type': 'application/json'
       }
     });
