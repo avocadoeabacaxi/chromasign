@@ -125,21 +125,10 @@ export default function CalendarDisplay() {
     .slice(0, 4);
 
   return (
-    <div className="w-full h-screen bg-gradient-to-br from-blue-900 to-blue-700 text-white p-8 overflow-hidden flex flex-col">
-      {/* Header - Centralizado */}
-      <div className="text-center mb-8">
-        <div className="flex items-center justify-center gap-4 mb-3">
-          <Calendar className="w-16 h-16" />
-          <h1 className="text-6xl font-bold">Agenda</h1>
-        </div>
-        <p className="text-3xl text-blue-200">
-          {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </p>
-      </div>
-
+    <div className="w-full h-screen bg-gradient-to-br from-blue-900 to-blue-700 text-white p-8 overflow-auto flex flex-col">
       {/* Live Events - Acontecendo Agora */}
       {liveEvents.length > 0 && (
-        <div className="mb-8">
+        <div className="mb-6">
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse" />
             <h2 className="text-5xl font-bold text-red-300">AO VIVO AGORA</h2>
@@ -198,6 +187,17 @@ export default function CalendarDisplay() {
           </div>
         </div>
       )}
+
+      {/* Header - Centralizado */}
+      <div className="text-center mb-6">
+        <div className="flex items-center justify-center gap-4 mb-3">
+          <Calendar className="w-16 h-16" />
+          <h1 className="text-6xl font-bold">Agenda</h1>
+        </div>
+        <p className="text-3xl text-blue-200">
+          {now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
+      </div>
 
       {/* Próximos Eventos - 4 Quadrados */}
       <div className="flex-1 grid grid-cols-2 gap-6 mb-8">
