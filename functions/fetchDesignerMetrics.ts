@@ -1,18 +1,17 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
-const LUMENVALE_API = 'https://api.ummense.com/api/v3/cards';
-const API_TOKEN = 'SEU_TOKEN_AQUI'; // Você precisa pegar o token de autenticação do Lumenvale
+const FLEXHOOK_URL = 'https://001.flexhook.io/url';
+const API_KEY = '5e6b1ae7-680d-4628-ba5b-cf19997b0e5c';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const today = new Date().toISOString().split('T')[0];
 
-    // Buscar todos os cards ativos do Lumenvale
-    const response = await fetch(LUMENVALE_API, {
+    // Buscar todos os cards via Flexhook
+    const response = await fetch(`${FLEXHOOK_URL}?key=${API_KEY}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${API_TOKEN}`,
         'Content-Type': 'application/json'
       }
     });
@@ -21,7 +20,8 @@ Deno.serve(async (req) => {
       throw new Error(`Erro ao buscar cards: ${response.status}`);
     }
 
-    const cards = await response.json();
+    const data = await response.json();
+    const cards = Array.isArray(data) ? data : [data];
 
     // Métricas
     const columnData = {};
