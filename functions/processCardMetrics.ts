@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     // Métricas por cliente
     const clienteMetrics = {};
     
-    // Métricas por coluna
+    // Métricas por coluna com tempo médio
     const colunaMetrics = {};
     
     // Análise de cada card
@@ -67,12 +67,30 @@ Deno.serve(async (req) => {
         }
       }
       
-      // Contar por coluna
+      // Contar por coluna com tempo médio
       if (colunaAtual) {
         if (!colunaMetrics[colunaAtual]) {
-          colunaMetrics[colunaAtual] = 0;
+          colunaMetrics[colunaAtual] = {
+            count: 0,
+            tempos: [],
+            tempoMedio: 0
+          };
         }
-        colunaMetrics[colunaAtual]++;
+        colunaMetrics[colunaAtual].count++;
+        
+        // Calcular tempo na coluna (usando última interação e criação)
+        try {
+          if (card['Criado em'] && card['Última interação']) {
+            const criacao = new Date(card['Criado em'].split(' ')[0].split('/').reverse().join('-'));
+            const ultimaInteracao = new Date(card['Última interação'].split(' ')[0].split('/').reverse().join('-'));
+            const diffDias = Math.floor((ultimaInteracao - criacao) / (1000 * 60 * 60 * 24));
+            if (diffDias >= 0) {
+              colunaMetrics[colunaAtual].tempos.push(diffDias);
+            }
+          }
+        } catch (e) {
+          // Ignorar erros de parsing
+        }
       }
       
       // Verificar atrasos
@@ -112,11 +130,25 @@ Deno.serve(async (req) => {
       }))
       .sort((a, b) => b.cargaTrabalho - a.cargaTrabalho);
     
-    // Top 5 colunas com mais cards
+    // Calcular tempo médio por coluna
+    Object.keys(colunaMetrics).forEach(coluna => {
+      const tempos = colunaMetrics[coluna].tempos;
+      if (tempos.length > 0) {
+        const soma = tempos.reduce((a, b) => a + b, 0);
+        colunaMetrics[coluna].tempoMedio = Math.round(soma / tempos.length);
+      }
+      delete colunaMetrics[coluna].tempos; // Remover array de tempos
+    });
+    
+    // Top colunas com mais cards
     const topColunas = Object.entries(colunaMetrics)
-      .map(([coluna, count]) => ({ coluna, count }))
+      .map(([coluna, data]) => ({ 
+        coluna, 
+        count: data.count, 
+        tempoMedio: data.tempoMedio 
+      }))
       .sort((a, b) => b.count - a.count)
-      .slice(0, 10);
+      .slice(0, 15);
     
     // KPIs gerais
     const kpis = {

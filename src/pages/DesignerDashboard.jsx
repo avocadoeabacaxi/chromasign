@@ -7,6 +7,8 @@ import { RefreshCw, Users, CheckCircle2, Clock, TrendingUp, AlertTriangle } from
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DesignerDashboard() {
+  const [filtroDesigner, setFiltroDesigner] = useState('todos');
+  
   const { data: metrics, isLoading, refetch, isFetching } = useQuery({
     queryKey: ['cardMetrics'],
     queryFn: async () => {
@@ -38,6 +40,11 @@ export default function DesignerDashboard() {
   }
 
   const { kpis, designerMetrics, clienteMetrics, colunaMetrics } = metrics;
+  
+  // Filtrar dados por designer selecionado
+  const designersFiltrados = filtroDesigner === 'todos' 
+    ? designerMetrics 
+    : { [filtroDesigner]: designerMetrics[filtroDesigner] };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-8">
@@ -48,14 +55,59 @@ export default function DesignerDashboard() {
             <h1 className="text-4xl font-bold text-slate-900">Dashboard de Performance</h1>
             <p className="text-slate-600 mt-1">Análise completa de cards e designers</p>
           </div>
-          <Button 
-            onClick={() => refetch()} 
-            disabled={isFetching}
-            className="gap-2"
-          >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
+          <div className="flex gap-3">
+            {/* Filtro por Designer */}
+            <div className="flex gap-2 bg-white rounded-lg p-1 border border-slate-200">
+              <button
+                onClick={() => setFiltroDesigner('todos')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  filtroDesigner === 'todos'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Todos
+              </button>
+              <button
+                onClick={() => setFiltroDesigner('Carol')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  filtroDesigner === 'Carol'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Carol
+              </button>
+              <button
+                onClick={() => setFiltroDesigner('Karol')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  filtroDesigner === 'Karol'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Karol
+              </button>
+              <button
+                onClick={() => setFiltroDesigner('Arthur')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  filtroDesigner === 'Arthur'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Arthur
+              </button>
+            </div>
+            <Button 
+              onClick={() => refetch()} 
+              disabled={isFetching}
+              className="gap-2"
+            >
+              <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+          </div>
         </div>
 
         {/* KPIs Principais */}
@@ -111,7 +163,7 @@ export default function DesignerDashboard() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {Object.entries(designerMetrics).map(([nome, metricas]) => (
+              {Object.entries(designersFiltrados).map(([nome, metricas]) => (
                 <div key={nome} className="bg-gradient-to-br from-slate-50 to-white p-6 rounded-xl border-2 border-slate-200">
                   <div className="flex justify-between items-start mb-4">
                     <h3 className="text-xl font-bold text-slate-900">{nome}</h3>
@@ -228,17 +280,63 @@ export default function DesignerDashboard() {
           </CardContent>
         </Card>
 
-        {/* Top Colunas */}
+        {/* Análise Detalhada por Coluna */}
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Distribuição por Coluna (Top 10)</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-indigo-600" />
+              Análise Detalhada por Coluna (Top 15)
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
               {colunaMetrics.map((col, idx) => (
-                <div key={idx} className="flex justify-between items-center p-4 bg-slate-50 rounded-lg border border-slate-200">
-                  <span className="font-medium text-slate-900">{col.coluna}</span>
-                  <span className="text-2xl font-bold text-blue-600">{col.count}</span>
+                <div key={idx} className="bg-gradient-to-r from-slate-50 to-white p-5 rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex-1">
+                      <h4 className="font-bold text-slate-900 text-lg">{col.coluna}</h4>
+                      <div className="flex items-center gap-4 mt-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 bg-blue-500 rounded-full" />
+                          <span className="text-sm text-slate-600">
+                            <span className="font-semibold text-slate-900">{col.count}</span> cards
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-3 h-3 text-orange-500" />
+                          <span className="text-sm text-slate-600">
+                            Tempo médio: <span className="font-semibold text-slate-900">{col.tempoMedio}</span> dias
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-3xl font-bold text-blue-600">{col.count}</div>
+                    </div>
+                  </div>
+                  
+                  {/* Barra de tempo médio */}
+                  <div className="mt-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 bg-slate-200 rounded-full h-2 overflow-hidden">
+                        <div 
+                          className={`h-full transition-all duration-500 ${
+                            col.tempoMedio > 10 ? 'bg-red-500' :
+                            col.tempoMedio > 5 ? 'bg-yellow-500' :
+                            'bg-green-500'
+                          }`}
+                          style={{ width: `${Math.min((col.tempoMedio / 15) * 100, 100)}%` }}
+                        />
+                      </div>
+                      <span className={`text-xs font-semibold min-w-[60px] text-right ${
+                        col.tempoMedio > 10 ? 'text-red-600' :
+                        col.tempoMedio > 5 ? 'text-yellow-600' :
+                        'text-green-600'
+                      }`}>
+                        {col.tempoMedio > 10 ? 'Lento' : col.tempoMedio > 5 ? 'Médio' : 'Rápido'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
