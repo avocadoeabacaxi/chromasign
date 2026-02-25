@@ -17,6 +17,8 @@ export default function Player() {
   const [playlistItems, setPlaylistItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [showStatus, setShowStatus] = useState(false);
+  const mouseTimeoutRef = React.useRef(null);
 
   // Check if already paired
   useEffect(() => {
@@ -24,6 +26,30 @@ export default function Player() {
     if (savedScreenId) {
       loadScreen(savedScreenId);
     }
+  }, []);
+
+  // Mouse movement handler
+  useEffect(() => {
+    const handleMouseMove = () => {
+      setShowStatus(true);
+      
+      if (mouseTimeoutRef.current) {
+        clearTimeout(mouseTimeoutRef.current);
+      }
+      
+      mouseTimeoutRef.current = setTimeout(() => {
+        setShowStatus(false);
+      }, 3000);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      if (mouseTimeoutRef.current) {
+        clearTimeout(mouseTimeoutRef.current);
+      }
+    };
   }, []);
 
   // Subscribe to screen updates
@@ -268,7 +294,11 @@ export default function Player() {
       </div>
       
       {/* Status indicator */}
-      <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-lg text-white text-sm z-10">
+      <div 
+        className={`absolute top-4 right-4 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-lg text-white text-sm z-10 transition-opacity duration-300 ${
+          showStatus ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
           <span>{screen.name}</span>
