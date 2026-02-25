@@ -6,7 +6,6 @@ import { LayoutDashboard, Monitor, FileVideo, List, Tag, Play, Cake } from "luci
 export default function Layout({ children, currentPageName }) {
   const menuItems = [
     { name: "Dashboard", path: "dashboard", icon: LayoutDashboard },
-    { name: "Designer", path: "designerdashboard", icon: LayoutDashboard },
     { name: "Telas", path: "screens", icon: Monitor },
     { name: "Conteúdos", path: "contents", icon: FileVideo },
     { name: "Canais", path: "channels", icon: Tag },
