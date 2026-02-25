@@ -7,6 +7,7 @@ import { Monitor, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import CalendarDisplay from "../components/CalendarDisplay";
 import InstagramDisplay from "../components/InstagramDisplay";
+import BirthdayDisplay from "../components/BirthdayDisplay";
 
 export default function Player() {
   const [pairingCode, setPairingCode] = useState("");
@@ -204,6 +205,8 @@ export default function Player() {
         return <CalendarDisplay key={content.id} />;
       case 'instagram':
         return <InstagramDisplay key={content.id} />;
+      case 'birthday':
+        return <BirthdayDisplay key={content.id} />;
       default:
         return null;
     }
