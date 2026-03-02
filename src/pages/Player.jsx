@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import CalendarDisplay from "../components/CalendarDisplay";
 import InstagramDisplay from "../components/InstagramDisplay";
 import BirthdayDisplay from "../components/BirthdayDisplay";
+import RssDisplay from "../components/RssDisplay";
 
 export default function Player() {
   const [pairingCode, setPairingCode] = useState("");
@@ -233,6 +234,8 @@ export default function Player() {
         return <InstagramDisplay key={content.id} />;
       case 'birthday':
         return <BirthdayDisplay key={content.id} />;
+      case 'rss':
+        return <RssDisplay key={content.id} rssUrl={content.rss_url} />;
       default:
         return null;
     }
