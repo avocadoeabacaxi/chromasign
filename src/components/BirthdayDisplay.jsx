@@ -160,7 +160,7 @@ export default function BirthdayDisplay() {
   }
 
   return (
-    <div className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br ${theme.gradient} ${theme.animation} p-12 overflow-hidden relative`}>
+    <div className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br ${theme.gradient} ${theme.animation} p-6 overflow-hidden relative`}>
       {/* Background decorativo animado */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute top-10 left-10 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse"></div>
@@ -173,7 +173,7 @@ export default function BirthdayDisplay() {
         {[...Array(8)].map((_, i) => (
           <div
             key={i}
-            className="absolute text-6xl opacity-20 animate-float"
+            className="absolute text-4xl opacity-20 animate-float"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -186,23 +186,24 @@ export default function BirthdayDisplay() {
         ))}
       </div>
 
-      <div className="relative z-10 text-center mb-12">
-        <div className="flex items-center justify-center gap-4 mb-4 drop-shadow-2xl">
-          <Cake className="w-20 h-20 text-white animate-bounce" />
-          <h1 className="text-7xl font-black text-white drop-shadow-2xl">
+      <div className="relative z-10 text-center mb-4 shrink-0">
+        <div className="flex items-center justify-center gap-3 mb-2 drop-shadow-2xl">
+          <Cake className="w-10 h-10 text-white animate-bounce" />
+          <h1 className="text-4xl font-black text-white drop-shadow-2xl">
             {title} de {monthNames[currentMonth]}
           </h1>
-          <Cake className="w-20 h-20 text-white animate-bounce" style={{animationDelay: '0.2s'}} />
+          <Cake className="w-10 h-10 text-white animate-bounce" style={{animationDelay: '0.2s'}} />
         </div>
-        <div className="text-6xl animate-pulse">{theme.emoji}</div>
+        <div className="text-3xl animate-pulse">{theme.emoji}</div>
       </div>
 
-      <div className={`relative z-10 grid gap-8 ${
+      <div className={`relative z-10 grid gap-4 flex-1 min-h-0 w-full max-w-7xl ${
         birthdays.length === 1 ? 'grid-cols-1' : 
         birthdays.length === 2 ? 'grid-cols-2' : 
         birthdays.length === 3 ? 'grid-cols-3' : 
+        birthdays.length <= 6 ? 'grid-cols-3' :
         'grid-cols-4'
-      } max-w-7xl`}>
+      }`}>
         {birthdays.map((birthday) => {
           const birthDate = new Date(birthday.birth_date + 'T00:00:00');
           const isToday = birthDate.getDate() === new Date().getDate() && 
@@ -211,14 +212,14 @@ export default function BirthdayDisplay() {
           return (
             <div
               key={birthday.id}
-              className={`bg-white/20 backdrop-blur-md rounded-3xl p-8 border-4 border-white/40 shadow-2xl transform transition-all hover:scale-105 ${
-                isToday ? 'animate-pulse ring-8 ring-yellow-400 scale-110' : 'hover:rotate-2'
+              className={`bg-white/20 backdrop-blur-md rounded-2xl p-4 border-2 border-white/40 shadow-2xl flex flex-col min-h-0 ${
+                isToday ? 'ring-4 ring-yellow-400 scale-105' : ''
               }`}
               style={{
                 animation: isToday ? 'pulse 1s infinite, wiggle 0.5s ease-in-out infinite' : ''
               }}
             >
-              <div className="aspect-square mb-6 rounded-2xl overflow-hidden bg-white/30">
+              <div className="flex-1 min-h-0 rounded-xl overflow-hidden bg-white/30 mb-3">
                 {birthday.photo_url ? (
                   <img
                     src={birthday.photo_url}
@@ -227,18 +228,18 @@ export default function BirthdayDisplay() {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <Cake className="w-32 h-32 text-white/50" />
+                    <Cake className="w-16 h-16 text-white/50" />
                   </div>
                 )}
               </div>
-              <h2 className="text-4xl font-bold text-white mb-2 text-center">
+              <h2 className="text-xl font-bold text-white mb-1 text-center truncate">
                 {birthday.name}
               </h2>
-              <p className="text-3xl text-yellow-300 font-semibold text-center">
+              <p className="text-base text-yellow-300 font-semibold text-center">
                 🎂 {birthDate.getDate()} de {monthNames[birthDate.getMonth()]}
               </p>
               {isToday && (
-                <div className="mt-4 bg-yellow-400 text-yellow-900 px-4 py-2 rounded-full text-center font-bold text-2xl animate-bounce">
+                <div className="mt-2 bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-center font-bold text-sm animate-bounce">
                   🎉 HOJE! 🎉
                 </div>
               )}
