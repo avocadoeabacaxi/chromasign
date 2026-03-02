@@ -219,20 +219,18 @@ export default function BirthdayDisplay() {
                 animation: isToday ? 'pulse 1s infinite, wiggle 0.5s ease-in-out infinite' : ''
               }}
             >
-              <div className="flex justify-center mb-3">
-                <div className="w-32 h-32 rounded-full overflow-hidden bg-white/30 border-4 border-white/60 shadow-lg">
-                  {birthday.photo_url ? (
-                    <img
-                      src={birthday.photo_url}
-                      alt={birthday.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Cake className="w-12 h-12 text-white/50" />
-                    </div>
-                  )}
-                </div>
+              <div className="flex-1 min-h-0 rounded-xl overflow-hidden bg-white/30 mb-3">
+                {birthday.photo_url ? (
+                  <img
+                    src={birthday.photo_url}
+                    alt={birthday.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Cake className="w-16 h-16 text-white/50" />
+                  </div>
+                )}
               </div>
               <h2 className="text-xl font-bold text-white mb-1 text-center truncate">
                 {birthday.name}
