@@ -86,7 +86,7 @@ export default function RssDisplay({ rssUrl }) {
       {/* Top bar */}
       <div className="flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-orange-600 to-red-600 shrink-0">
         <Rss className="w-6 h-6 text-white" />
-        <span className="text-white font-bold text-xl tracking-widest uppercase">Notícias</span>
+        <span className="text-white font-bold text-xl tracking-widest uppercase">AvocaNews</span>
         <div className="ml-auto flex gap-2 items-center">
           {news.map((_, i) => (
             <div
