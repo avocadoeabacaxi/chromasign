@@ -216,6 +216,7 @@ export default function Contents() {
                   <SelectItem value="instagram">Instagram Stats</SelectItem>
                   <SelectItem value="birthday">Aniversariantes do Mês</SelectItem>
                   <SelectItem value="designer">Dashboard Designer</SelectItem>
+                  <SelectItem value="rss">Feed RSS / Notícias</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -251,6 +252,24 @@ export default function Contents() {
                   Exibe o dashboard de métricas do designer com indicadores de demanda,<br/>
                   tarefas finalizadas e gargalos. Atualizado diariamente à meia-noite! 📊
                 </p>
+              </div>
+            ) : newContent.type === 'rss' ? (
+              <div>
+                <div className="border-2 border-dashed rounded-lg p-6 text-center bg-orange-50 mb-4">
+                  <Rss className="w-12 h-12 text-orange-600 mx-auto mb-3" />
+                  <p className="text-sm text-slate-600">
+                    Exibe notícias de um feed RSS de forma moderna e visual.<br/>
+                    As notícias são atualizadas automaticamente a cada 5 minutos.
+                  </p>
+                </div>
+                <label className="block text-sm font-medium mb-1">URL do Feed RSS *</label>
+                <input
+                  type="url"
+                  placeholder="https://exemplo.com/feed.xml"
+                  value={newContent.rss_url || ''}
+                  onChange={(e) => setNewContent({...newContent, rss_url: e.target.value})}
+                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
               </div>
             ) : newContent.type === 'html' ? (
               <div>
