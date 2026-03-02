@@ -74,7 +74,7 @@ export default function Contents() {
       toast.error("Digite o título");
       return;
     }
-    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && newContent.type !== 'birthday' && newContent.type !== 'designer' && !newContent.file_url) {
+    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && newContent.type !== 'birthday' && newContent.type !== 'designer' && newContent.type !== 'rss' && !newContent.file_url) {
       toast.error("Faça upload do arquivo");
       return;
     }
@@ -94,6 +94,7 @@ export default function Contents() {
       case 'instagram': return <Instagram className="w-5 h-5 text-pink-600" />;
       case 'birthday': return <Cake className="w-5 h-5 text-rose-600" />;
       case 'designer': return <LayoutDashboard className="w-5 h-5 text-indigo-600" />;
+      case 'rss': return <Rss className="w-5 h-5 text-orange-600" />;
       default: return <FileVideo className="w-5 h-5" />;
     }
   };
@@ -107,6 +108,7 @@ export default function Contents() {
       case 'instagram': return 'bg-pink-100';
       case 'birthday': return 'bg-rose-100';
       case 'designer': return 'bg-indigo-100';
+      case 'rss': return 'bg-orange-100';
       default: return 'bg-gray-100';
     }
   };
