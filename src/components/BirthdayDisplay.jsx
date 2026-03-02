@@ -219,7 +219,7 @@ export default function BirthdayDisplay() {
                 animation: isToday ? 'pulse 1s infinite, wiggle 0.5s ease-in-out infinite' : ''
               }}
             >
-              <div className="flex-1 min-h-0 rounded-xl overflow-hidden bg-white/30 mb-3">
+              <div className="flex-1 min-h-0 rounded-full overflow-hidden bg-white/30 mb-3 aspect-square mx-auto w-full">
                 {birthday.photo_url ? (
                   <img
                     src={birthday.photo_url}
