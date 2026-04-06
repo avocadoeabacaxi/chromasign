@@ -18,8 +18,10 @@ export default function Player() {
   const [playlistItems, setPlaylistItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [transitionType, setTransitionType] = useState('fade'); // 'fade' | 'slide' | 'zoom'
   const [showStatus, setShowStatus] = useState(false);
   const mouseTimeoutRef = React.useRef(null);
+  const prevCategoryRef = React.useRef(null);
 
   // Check if already paired
   useEffect(() => {
@@ -130,18 +132,22 @@ export default function Player() {
 
   const rotateContent = () => {
     if (playlistItems.length === 0) return;
-    
+
+    const nextIndex = (currentIndex + 1) % playlistItems.length;
+    const currentCat = currentContent?.content?.channel_id || currentContent?.content?.type;
+    const nextCat = playlistItems[nextIndex]?.content?.channel_id || playlistItems[nextIndex]?.content?.type;
+    const isSameCat = currentCat === nextCat;
+
+    // Use special transition only when category changes
+    const type = isSameCat ? 'fade' : 'slide';
+    setTransitionType(type);
     setIsTransitioning(true);
-    
+
     setTimeout(() => {
-      const nextIndex = (currentIndex + 1) % playlistItems.length;
       setCurrentIndex(nextIndex);
       setCurrentContent(playlistItems[nextIndex]);
-      
-      setTimeout(() => {
-        setIsTransitioning(false);
-      }, 50);
-    }, 500);
+      setTimeout(() => setIsTransitioning(false), 50);
+    }, 600);
   };
 
   const handlePair = async () => {
@@ -287,15 +293,19 @@ export default function Player() {
     );
   }
 
+  const transitionStyle = (() => {
+    if (!isTransitioning) return { opacity: 1, transform: 'translate(0,0) scale(1)' };
+    if (transitionType === 'slide') return { opacity: 0, transform: 'translateX(-60px) scale(0.97)' };
+    if (transitionType === 'zoom') return { opacity: 0, transform: 'scale(1.06)' };
+    return { opacity: 0, transform: 'translate(0,0) scale(1)' };
+  })();
+
   return (
     <div className="w-screen h-screen bg-black overflow-hidden relative">
-      <div 
-        className="absolute inset-0 transition-opacity duration-500"
-        style={{ opacity: isTransitioning ? 0 : 1 }}
-      >
-        {renderContent()}
-      </div>
-      
+      {/* Category change flash */}
+      {isTransitioning && transitionType === 'slide' && (
+        <div className="absolute inset-0 z-20 pointer-events-none" style={{ background: 'rgba(0,0,0,0.5)', opacity: 1, transition: 'opacity 0.6s ease' }} />
+      )}
       {/* Status indicator */}
       <div 
         className={`absolute top-4 right-4 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-lg text-white text-sm z-10 transition-opacity duration-300 ${

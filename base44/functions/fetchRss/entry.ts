@@ -17,14 +17,20 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Failed to fetch RSS' }, { status: 500 });
     }
 
-    // Use ArrayBuffer to handle encoding correctly
     const buffer = await response.arrayBuffer();
-    const xml = new TextDecoder('utf-8').decode(buffer);
 
-    // Parse RSS items
-    const items = [];
-    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-    let match;
+    // Detect encoding from XML declaration
+    const sniff = new TextDecoder('utf-8').decode(buffer.slice(0, 200));
+    const encMatch = sniff.match(/encoding=["']([^"']+)["']/i);
+    const charset = encMatch ? encMatch[1].toLowerCase() : 'utf-8';
+
+    // Decode with correct charset
+    let xml;
+    try {
+      xml = new TextDecoder(charset).decode(buffer);
+    } catch {
+      xml = new TextDecoder('utf-8').decode(buffer);
+    }
 
     const decodeEntities = (str) => {
       return str
@@ -32,6 +38,7 @@ Deno.serve(async (req) => {
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
         .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
         .replace(/&#8217;/g, '\u2019')
         .replace(/&#8216;/g, '\u2018')
         .replace(/&#8220;/g, '\u201C')
@@ -42,6 +49,10 @@ Deno.serve(async (req) => {
         .replace(/&nbsp;/g, ' ')
         .trim();
     };
+
+    const items = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+    let match;
 
     while ((match = itemRegex.exec(xml)) !== null) {
       const item = match[1];
@@ -56,7 +67,6 @@ Deno.serve(async (req) => {
       const link = getTag('link') || '';
       const pubDate = getTag('pubDate');
 
-      // Try to get image from media:content, enclosure, or from description HTML
       let image = '';
       const mediaContent = item.match(/<media:content[^>]+url=["']([^"']+)["']/i);
       const enclosure = item.match(/<enclosure[^>]+url=["']([^"']+)["'][^>]+type=["']image/i);
@@ -66,10 +76,7 @@ Deno.serve(async (req) => {
       else if (enclosure) image = enclosure[1];
       else if (imgInDesc) image = imgInDesc[1];
 
-      // Clean HTML from description
-      const cleanDesc = decodeEntities(
-        rawDesc.replace(/<[^>]+>/g, '').trim()
-      ).slice(0, 250);
+      const cleanDesc = decodeEntities(rawDesc.replace(/<[^>]+>/g, '').trim()).slice(0, 250);
 
       if (title) {
         items.push({ title, description: cleanDesc, link, pubDate, image });
