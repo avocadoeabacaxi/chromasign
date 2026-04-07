@@ -317,6 +317,14 @@ export default function Player() {
           <span>{screen.name}</span>
         </div>
       </div>
+
+      {/* Content */}
+      <div
+        className="absolute inset-0"
+        style={{ ...transitionStyle, transition: 'opacity 0.6s ease, transform 0.6s ease' }}
+      >
+        {renderContent()}
+      </div>
     </div>
   );
 }
