@@ -176,6 +176,19 @@ export default function Screens() {
                         </Button>
                       </div>
                     </div>
+                    <div className="bg-green-50 p-3 rounded-lg border border-green-200">
+                      <p className="text-xs text-green-700 mb-1 font-semibold">🔗 Link Permanente (fixo para sempre)</p>
+                      <div className="flex items-center gap-2">
+                        <code className="text-xs text-slate-600 flex-1 break-all">
+                          {window.location.origin}/player?code={screen.pairing_code}
+                        </code>
+                        <Button size="sm" variant="ghost" className="shrink-0"
+                          onClick={() => { navigator.clipboard.writeText(window.location.origin + '/player?code=' + screen.pairing_code); toast.success('Link copiado!'); }}
+                        >
+                          <Copy className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
                     <div className="flex gap-2">
                       <Button
                         size="sm"

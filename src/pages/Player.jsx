@@ -23,8 +23,15 @@ export default function Player() {
   const mouseTimeoutRef = React.useRef(null);
   const prevCategoryRef = React.useRef(null);
 
-  // Check if already paired
+  // Check if already paired — URL param takes priority, then localStorage
   useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlCode = urlParams.get('code');
+    if (urlCode) {
+      setPairingCode(urlCode.toUpperCase());
+      pairWithCode(urlCode.toUpperCase());
+      return;
+    }
     const savedScreenId = localStorage.getItem('player_screen_id');
     if (savedScreenId) {
       loadScreen(savedScreenId);
@@ -155,32 +162,25 @@ export default function Player() {
     }, 600);
   };
 
-  const handlePair = async () => {
-    if (!pairingCode) {
-      toast.error("Digite o código de pareamento");
-      return;
-    }
-
+  const pairWithCode = async (code) => {
     setPairing(true);
     try {
-      const screens = await base44.entities.Screen.filter({ pairing_code: pairingCode.toUpperCase() });
-      
+      const screens = await base44.entities.Screen.filter({ pairing_code: code });
       if (screens.length === 0) {
         toast.error("Código inválido");
         setPairing(false);
         return;
       }
-
       const foundScreen = screens[0];
-      await base44.entities.Screen.update(foundScreen.id, { 
+      await base44.entities.Screen.update(foundScreen.id, {
         status: 'online',
         last_connection: new Date().toISOString()
       });
-      
       localStorage.setItem('player_screen_id', foundScreen.id);
+      // Persist code in URL permanently
+      const newUrl = window.location.pathname + '?code=' + code;
+      window.history.replaceState({}, '', newUrl);
       setScreen(foundScreen);
-      toast.success("Pareado com sucesso!");
-      
       if (foundScreen.current_playlist_id) {
         await loadPlaylist(foundScreen.current_playlist_id);
       }
@@ -189,6 +189,14 @@ export default function Player() {
     } finally {
       setPairing(false);
     }
+  };
+
+  const handlePair = async () => {
+    if (!pairingCode) {
+      toast.error("Digite o código de pareamento");
+      return;
+    }
+    await pairWithCode(pairingCode.toUpperCase());
   };
 
   const renderContent = () => {
