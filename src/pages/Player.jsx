@@ -61,6 +61,11 @@ export default function Player() {
 
     const unsubscribe = base44.entities.Screen.subscribe((event) => {
       if (event.id === screen.id && event.type === 'update') {
+        // Check if reload command was issued
+        if (event.data.reload_at && event.data.reload_at !== screen.reload_at) {
+          window.location.reload();
+          return;
+        }
         setScreen(event.data);
         if (event.data.current_playlist_id) {
           loadPlaylist(event.data.current_playlist_id);
@@ -69,7 +74,7 @@ export default function Player() {
     });
 
     return unsubscribe;
-  }, [screen?.id]);
+  }, [screen?.id, screen?.reload_at]);
 
   // Load playlist and rotate content
   useEffect(() => {

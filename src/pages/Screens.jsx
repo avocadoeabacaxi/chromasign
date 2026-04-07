@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2 } from "lucide-react";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Screens() {
@@ -36,6 +36,11 @@ export default function Screens() {
       queryClient.invalidateQueries(['screens']);
       toast.success("Tela apagada com sucesso!");
     }
+  });
+
+  const reloadMutation = useMutation({
+    mutationFn: (id) => base44.entities.Screen.update(id, { reload_at: new Date().toISOString() }),
+    onSuccess: () => toast.success("Comando de recarga enviado! 🔄")
   });
 
   const generatePairingCode = () => {
@@ -180,6 +185,15 @@ export default function Screens() {
                       >
                         <ExternalLink className="w-3 h-3 mr-1" />
                         Abrir Player
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 text-xs text-blue-600 hover:bg-blue-50"
+                        onClick={() => reloadMutation.mutate(screen.id)}
+                      >
+                        <RefreshCw className="w-3 h-3 mr-1" />
+                        Recarregar
                       </Button>
                       <Button
                         size="sm"

@@ -1,0 +1,46 @@
+{
+  "name": "Screen",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome da tela"
+    },
+    "pairing_code": {
+      "type": "string",
+      "description": "C\u00f3digo \u00fanico de pareamento"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "paired",
+        "online",
+        "offline"
+      ],
+      "default": "paired",
+      "description": "Status da tela"
+    },
+    "last_connection": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u00daltima conex\u00e3o"
+    },
+    "current_playlist_id": {
+      "type": "string",
+      "description": "ID da playlist atual"
+    },
+    "location": {
+      "type": "string",
+      "description": "Localiza\u00e7\u00e3o f\u00edsica da tela"
+    },
+    "reload_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp do \u00faltimo comando de recarga"
+    }
+  },
+  "required": [
+    "name",
+    "pairing_code"
+  ]
+}
