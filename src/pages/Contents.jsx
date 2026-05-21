@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram, Cake, LayoutDashboard, Rss } from "lucide-react";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram, Cake, LayoutDashboard, Rss, Link } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Contents() {
@@ -74,7 +74,11 @@ export default function Contents() {
       toast.error("Digite o título");
       return;
     }
-    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && newContent.type !== 'birthday' && newContent.type !== 'designer' && newContent.type !== 'rss' && !newContent.file_url) {
+    if (newContent.type === 'iframe' && !newContent.iframe_url) {
+      toast.error("Digite a URL do link");
+      return;
+    }
+    if (newContent.type !== 'html' && newContent.type !== 'calendar' && newContent.type !== 'instagram' && newContent.type !== 'birthday' && newContent.type !== 'designer' && newContent.type !== 'rss' && newContent.type !== 'iframe' && !newContent.file_url) {
       toast.error("Faça upload do arquivo");
       return;
     }
@@ -95,6 +99,7 @@ export default function Contents() {
       case 'birthday': return <Cake className="w-5 h-5 text-rose-600" />;
       case 'designer': return <LayoutDashboard className="w-5 h-5 text-indigo-600" />;
       case 'rss': return <Rss className="w-5 h-5 text-orange-600" />;
+      case 'iframe': return <Link className="w-5 h-5 text-cyan-600" />;
       default: return <FileVideo className="w-5 h-5" />;
     }
   };
@@ -109,6 +114,7 @@ export default function Contents() {
       case 'birthday': return 'bg-rose-100';
       case 'designer': return 'bg-indigo-100';
       case 'rss': return 'bg-orange-100';
+      case 'iframe': return 'bg-cyan-100';
       default: return 'bg-gray-100';
     }
   };
@@ -217,6 +223,7 @@ export default function Contents() {
                   <SelectItem value="birthday">Aniversariantes do Mês</SelectItem>
                   <SelectItem value="designer">Dashboard Designer</SelectItem>
                   <SelectItem value="rss">Feed RSS / Notícias</SelectItem>
+                  <SelectItem value="iframe">Link / Site (iFrame)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -269,6 +276,24 @@ export default function Contents() {
                   value={newContent.rss_url || ''}
                   onChange={(e) => setNewContent({...newContent, rss_url: e.target.value})}
                   className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+            ) : newContent.type === 'iframe' ? (
+              <div>
+                <div className="border-2 border-dashed rounded-lg p-6 text-center bg-cyan-50 mb-4">
+                  <Link className="w-12 h-12 text-cyan-600 mx-auto mb-3" />
+                  <p className="text-sm text-slate-600">
+                    Exibe qualquer site ou link dentro do player em tela cheia.<br/>
+                    Atenção: alguns sites bloqueiam iframes.
+                  </p>
+                </div>
+                <label className="block text-sm font-medium mb-1">URL do Link *</label>
+                <input
+                  type="url"
+                  placeholder="https://exemplo.com"
+                  value={newContent.iframe_url || ''}
+                  onChange={(e) => setNewContent({...newContent, iframe_url: e.target.value})}
+                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 />
               </div>
             ) : newContent.type === 'html' ? (

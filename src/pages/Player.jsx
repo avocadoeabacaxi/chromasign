@@ -255,6 +255,15 @@ export default function Player() {
         return <BirthdayDisplay key={content.id} />;
       case 'rss':
         return <RssDisplay key={content.id} rssUrl={content.rss_url} />;
+      case 'iframe':
+        return (
+          <iframe
+            key={content.id}
+            src={content.iframe_url}
+            className="w-full h-full border-0"
+            title={content.title}
+          />
+        );
       default:
         return null;
     }

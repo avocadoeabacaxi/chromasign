@@ -1,0 +1,57 @@
+{
+  "name": "Content",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo do conte\u00fado"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "video",
+        "html",
+        "image",
+        "calendar",
+        "instagram",
+        "birthday",
+        "designer",
+        "rss",
+        "iframe"
+      ],
+      "description": "Tipo de conte\u00fado"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL do arquivo"
+    },
+    "html_content": {
+      "type": "string",
+      "description": "Conte\u00fado HTML (para tipo html)"
+    },
+    "rss_url": {
+      "type": "string",
+      "description": "URL do feed RSS"
+    },
+    "iframe_url": {
+      "type": "string",
+      "description": "URL para exibir em iframe"
+    },
+    "duration": {
+      "type": "number",
+      "description": "Dura\u00e7\u00e3o em segundos"
+    },
+    "channel_id": {
+      "type": "string",
+      "description": "ID do canal/categoria"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "description": "URL da thumbnail"
+    }
+  },
+  "required": [
+    "title",
+    "type"
+  ]
+}
