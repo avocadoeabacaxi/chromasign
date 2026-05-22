@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { useUserPermission } from "@/hooks/useUserPermission";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,11 +15,14 @@ export default function Screens() {
   const [newScreen, setNewScreen] = useState({ name: "", location: "" });
   const [copiedCode, setCopiedCode] = useState(null);
   const queryClient = useQueryClient();
+  const { filterScreens } = useUserPermission();
 
-  const { data: screens = [] } = useQuery({
+  const { data: rawScreens = [] } = useQuery({
     queryKey: ['screens'],
     queryFn: () => base44.entities.Screen.list('-created_date')
   });
+
+  const screens = filterScreens(rawScreens);
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Screen.create(data),

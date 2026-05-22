@@ -1,0 +1,32 @@
+{
+  "name": "UserPermission",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email do usu\u00e1rio"
+    },
+    "allowed_screen_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs das telas permitidas (vazio = todas)"
+    },
+    "allowed_content_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs dos conte\u00fados permitidos (vazio = todos)"
+    },
+    "is_restricted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se true, aplica as restri\u00e7\u00f5es de telas e conte\u00fados"
+    }
+  },
+  "required": [
+    "user_email"
+  ]
+}

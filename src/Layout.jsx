@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { LayoutDashboard, Monitor, FileVideo, List, Tag, Play, Cake } from "lucide-react";
+import { LayoutDashboard, Monitor, FileVideo, List, Tag, Play, Cake, ShieldCheck } from "lucide-react";
 
 export default function Layout({ children, currentPageName }) {
   const menuItems = [
@@ -11,7 +11,8 @@ export default function Layout({ children, currentPageName }) {
     { name: "Canais", path: "channels", icon: Tag },
     { name: "Playlists", path: "playlists", icon: List },
     { name: "Aniversários", path: "birthdays", icon: Cake },
-    { name: "Player", path: "player", icon: Play }
+    { name: "Player", path: "player", icon: Play },
+    { name: "Permissões", path: "userpermissions", icon: ShieldCheck }
   ];
 
   // Hide layout for player page
