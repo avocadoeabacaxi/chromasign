@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useUserPermission } from "@/hooks/useUserPermission";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -150,40 +149,9 @@ export default function Contents() {
           </Tabs>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredContents.map((content) => (
-            <Card key={content.id} className="hover:shadow-lg transition-all overflow-hidden">
-              <div className={`h-40 ${getTypeColor(content.type)} flex items-center justify-center`}>
-                {content.file_url && content.type === 'image' ? (
-                  <img src={content.file_url} alt={content.title} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-center">
-                    {getTypeIcon(content.type)}
-                    <p className="text-xs mt-2 text-slate-600 capitalize">{content.type}</p>
-                  </div>
-                )}
-              </div>
-              <CardContent className="pt-4">
-                <h3 className="font-semibold text-slate-900 mb-2">{content.title}</h3>
-                <div className="flex justify-between items-center text-sm text-slate-500 mb-3">
-                  <span>{content.duration || 0}s</span>
-                  <span className="capitalize">{content.type}</span>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-red-600 hover:bg-red-50 hover:text-red-700"
-                  onClick={() => deleteMutation.mutate(content.id)}
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Apagar
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-
-          {filteredContents.length === 0 && (
-            <div className="col-span-full text-center py-16">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          {filteredContents.length === 0 ? (
+            <div className="text-center py-16">
               <FileVideo className="w-16 h-16 text-slate-300 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Nenhum conteúdo encontrado</h3>
               <p className="text-slate-600 mb-6">Adicione seu primeiro conteúdo</p>
@@ -192,6 +160,48 @@ export default function Contents() {
                 Novo Conteúdo
               </Button>
             </div>
+          ) : (
+            <table className="w-full">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Título</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Tipo</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Canal</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Duração</th>
+                  <th className="px-6 py-3"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredContents.map((content) => {
+                  const channel = channels.find(c => c.id === content.channel_id);
+                  return (
+                    <tr key={content.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-lg ${getTypeColor(content.type)} flex items-center justify-center flex-shrink-0`}>
+                            {getTypeIcon(content.type)}
+                          </div>
+                          <span className="font-medium text-slate-900">{content.title}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-slate-600 capitalize">{content.type}</td>
+                      <td className="px-6 py-4 text-sm text-slate-600">{channel?.name || <span className="text-slate-400">—</span>}</td>
+                      <td className="px-6 py-4 text-sm text-slate-600">{content.duration || 0}s</td>
+                      <td className="px-6 py-4 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-500 hover:bg-red-50 hover:text-red-700"
+                          onClick={() => deleteMutation.mutate(content.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </div>
       </div>
