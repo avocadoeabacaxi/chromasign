@@ -3,11 +3,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useUserPermission } from "@/hooks/useUserPermission";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2, RefreshCw, Pencil, Tag, X, MapPin } from "lucide-react";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check, Trash2, RefreshCw, Pencil, Tag, X } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Screens() {
@@ -127,17 +126,6 @@ export default function Screens() {
 
   const getStatusLabel = (screen) => getRealStatus(screen);
 
-  const playerUrl = window.location.origin + "/player";
-
-  const copyPlayerUrl = () => {
-    navigator.clipboard.writeText(playerUrl);
-    toast.success("Link do Player copiado!");
-  };
-
-  const openPlayerInNewTab = () => {
-    window.open(playerUrl, '_blank');
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
       <div className="max-w-7xl mx-auto">
@@ -151,36 +139,6 @@ export default function Screens() {
             Nova Tela
           </Button>
         </div>
-
-        {/* Player Link Section */}
-        <Card className="mb-6 border-blue-200 bg-blue-50">
-          <CardContent className="pt-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <LinkIcon className="w-5 h-5 text-blue-600" />
-                  <h3 className="font-semibold text-slate-900">Link do Player</h3>
-                </div>
-                <p className="text-sm text-slate-600 mb-3">
-                  Abra este link em qualquer PC/dispositivo para instalar o player e parear com uma tela
-                </p>
-                <div className="flex items-center gap-2 bg-white p-3 rounded-lg border border-blue-200">
-                  <code className="flex-1 text-sm text-slate-700 break-all">{playerUrl}</code>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button onClick={copyPlayerUrl} variant="outline" size="sm">
-                  <Copy className="w-4 h-4 mr-2" />
-                  Copiar Link
-                </Button>
-                <Button onClick={openPlayerInNewTab} variant="outline" size="sm">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Abrir Player
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           {screens.length === 0 ? (
