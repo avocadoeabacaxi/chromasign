@@ -73,7 +73,7 @@ export default function Player() {
       });
     };
 
-    const heartbeatInterval = setInterval(sendHeartbeat, 30000);
+    const heartbeatInterval = setInterval(sendHeartbeat, 20000);
 
     const handleUnload = () => {
       base44.entities.Screen.update(screen.id, { status: 'offline' });

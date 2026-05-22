@@ -97,7 +97,7 @@ export default function Screens() {
   const getRealStatus = (screen) => {
     if (!screen.last_connection) return screen.status || 'paired';
     const diffMs = Date.now() - new Date(screen.last_connection).getTime();
-    if (diffMs < 2 * 60 * 1000) return 'online';
+    if (diffMs < 3 * 60 * 1000) return 'online';
     return 'offline';
   };
 
