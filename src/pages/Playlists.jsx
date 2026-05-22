@@ -87,71 +87,9 @@ export default function Playlists() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {playlists.map((playlist) => (
-            <Card key={playlist.id} className="hover:shadow-lg transition-all">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-blue-100 p-2 rounded-lg">
-                      <List className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">{playlist.name}</CardTitle>
-                      <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
-                        <Monitor className="w-3 h-3" />
-                        {getScreenName(playlist.screen_id)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm text-slate-600">
-                    <Clock className="w-4 h-4" />
-                    {playlist.schedule_type === 'allday' ? (
-                      <span>O dia todo</span>
-                    ) : (
-                      <span>{playlist.start_hour}h - {playlist.end_hour}h</span>
-                    )}
-                  </div>
-                  
-                  <div className="flex items-center gap-2 text-sm text-slate-600">
-                    <FileVideo className="w-4 h-4" />
-                    <span>{getPlaylistItemCount(playlist.id)} conteúdos</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className={`text-xs px-2 py-1 rounded-full ${
-                      playlist.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {playlist.active ? 'Ativa' : 'Inativa'}
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2 mt-2">
-                    <Link to={createPageUrl(`playlisteditor?id=${playlist.id}`)} className="flex-1">
-                      <Button className="w-full bg-blue-600 hover:bg-blue-700">
-                        <Edit className="w-4 h-4 mr-2" />
-                        Editar
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                      onClick={() => deleteMutation.mutate(playlist.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-
-          {playlists.length === 0 && (
-            <div className="col-span-full text-center py-16">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          {playlists.length === 0 ? (
+            <div className="text-center py-16">
               <List className="w-16 h-16 text-slate-300 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Nenhuma playlist criada</h3>
               <p className="text-slate-600 mb-6">Crie sua primeira playlist</p>
@@ -160,6 +98,74 @@ export default function Playlists() {
                 Nova Playlist
               </Button>
             </div>
+          ) : (
+            <table className="w-full">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Nome</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Tela</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Horário</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Conteúdos</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {playlists.map((playlist) => (
+                  <tr key={playlist.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="bg-blue-100 p-1.5 rounded">
+                          <List className="w-4 h-4 text-blue-600" />
+                        </div>
+                        <span className="font-medium text-slate-900">{playlist.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1 text-sm text-slate-600">
+                        <Monitor className="w-3.5 h-3.5" />
+                        {getScreenName(playlist.screen_id)}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1 text-sm text-slate-600">
+                        <Clock className="w-3.5 h-3.5" />
+                        {playlist.schedule_type === 'allday' ? 'O dia todo' : `${playlist.start_hour}h - ${playlist.end_hour}h`}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1 text-sm text-slate-600">
+                        <FileVideo className="w-3.5 h-3.5" />
+                        {getPlaylistItemCount(playlist.id)}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`text-xs px-2 py-1 rounded-full ${playlist.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                        {playlist.active ? 'Ativa' : 'Inativa'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2 justify-end">
+                        <Link to={createPageUrl(`playlisteditor?id=${playlist.id}`)}>
+                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                            <Edit className="w-3.5 h-3.5 mr-1" />
+                            Editar
+                          </Button>
+                        </Link>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                          onClick={() => deleteMutation.mutate(playlist.id)}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>
