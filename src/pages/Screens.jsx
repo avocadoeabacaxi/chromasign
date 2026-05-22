@@ -168,16 +168,26 @@ export default function Screens() {
             <Card key={screen.id} className="hover:shadow-lg transition-all">
               <CardHeader>
                 <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    {getStatusIcon(screen.status)}
-                    <div>
-                      <CardTitle className="text-lg">{screen.name}</CardTitle>
-                      <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
-                    </div>
-                  </div>
-                  <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen.status)}`}>
-                    {screen.status}
-                  </span>
+                 <div className="flex items-center gap-3">
+                   {getStatusIcon(screen.status)}
+                   <div>
+                     <CardTitle className="text-lg">{screen.name}</CardTitle>
+                     <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
+                   </div>
+                 </div>
+                 <div className="flex items-center gap-2">
+                   <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen.status)}`}>
+                     {screen.status}
+                   </span>
+                   <Button
+                     size="sm"
+                     variant="ghost"
+                     className="text-red-400 hover:text-red-600 hover:bg-red-50 h-7 w-7 p-0"
+                     onClick={() => deleteMutation.mutate(screen.id)}
+                   >
+                     <Trash2 className="w-4 h-4" />
+                   </Button>
+                 </div>
                 </div>
               </CardHeader>
               <CardContent>
@@ -252,14 +262,7 @@ export default function Screens() {
                         <Tag className="w-3 h-3 mr-1" />
                         Cód. Etiqueta
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                        onClick={() => deleteMutation.mutate(screen.id)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+
                     </div>
                   </div>
                   {screen.last_connection && (
