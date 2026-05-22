@@ -14,6 +14,8 @@ import { createPageUrl } from "@/utils";
 
 export default function Playlists() {
   const [showDialog, setShowDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingPlaylist, setEditingPlaylist] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [editingName, setEditingName] = useState("");
   const [newPlaylist, setNewPlaylist] = useState({
@@ -62,9 +64,32 @@ export default function Playlists() {
     }
   });
 
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Playlist.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlists']);
+      setShowEditDialog(false);
+      setEditingPlaylist(null);
+      toast.success("Playlist atualizada!");
+    }
+  });
+
   const saveRename = (playlist) => {
     if (!editingName.trim()) return;
     renameMutation.mutate({ id: playlist.id, name: editingName.trim() });
+  };
+
+  const openEditDialog = (playlist) => {
+    setEditingPlaylist({ ...playlist });
+    setShowEditDialog(true);
+  };
+
+  const handleUpdate = () => {
+    if (!editingPlaylist.name || !editingPlaylist.screen_id) {
+      toast.error("Preencha todos os campos obrigatórios");
+      return;
+    }
+    updateMutation.mutate({ id: editingPlaylist.id, data: editingPlaylist });
   };
 
   const handleCreate = () => {
@@ -182,10 +207,14 @@ export default function Playlists() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 justify-end">
+                        <Button size="sm" variant="outline" onClick={() => openEditDialog(playlist)}>
+                          <Edit className="w-3.5 h-3.5 mr-1" />
+                          Editar
+                        </Button>
                         <Link to={createPageUrl(`playlisteditor?id=${playlist.id}`)}>
                           <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                            <Edit className="w-3.5 h-3.5 mr-1" />
-                            Editar
+                            <FileVideo className="w-3.5 h-3.5 mr-1" />
+                            Conteúdos
                           </Button>
                         </Link>
                         <Button
@@ -205,6 +234,81 @@ export default function Playlists() {
           )}
         </div>
       </div>
+
+      {/* Edit Playlist Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Playlist</DialogTitle>
+          </DialogHeader>
+          {editingPlaylist && (
+            <div className="space-y-4">
+              <div>
+                <Label>Nome da Playlist *</Label>
+                <Input
+                  placeholder="Ex: Playlist Manhã"
+                  value={editingPlaylist.name}
+                  onChange={(e) => setEditingPlaylist({...editingPlaylist, name: e.target.value})}
+                />
+              </div>
+
+              <div>
+                <Label>Tela *</Label>
+                <Select value={editingPlaylist.screen_id} onValueChange={(v) => setEditingPlaylist({...editingPlaylist, screen_id: v})}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione a tela" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {screens.map(screen => (
+                      <SelectItem key={screen.id} value={screen.id}>
+                        {screen.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Tipo de Agendamento</Label>
+                <Select value={editingPlaylist.schedule_type} onValueChange={(v) => setEditingPlaylist({...editingPlaylist, schedule_type: v})}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="allday">O dia todo</SelectItem>
+                    <SelectItem value="hourly">Por horário</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {editingPlaylist.schedule_type === 'hourly' && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Hora Início</Label>
+                    <Input
+                      type="number" min="0" max="23"
+                      value={editingPlaylist.start_hour}
+                      onChange={(e) => setEditingPlaylist({...editingPlaylist, start_hour: parseInt(e.target.value)})}
+                    />
+                  </div>
+                  <div>
+                    <Label>Hora Fim</Label>
+                    <Input
+                      type="number" min="0" max="23"
+                      value={editingPlaylist.end_hour}
+                      onChange={(e) => setEditingPlaylist({...editingPlaylist, end_hour: parseInt(e.target.value)})}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <Button onClick={handleUpdate} className="w-full bg-blue-600 hover:bg-blue-700">
+                Salvar Alterações
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent>
