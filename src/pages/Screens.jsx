@@ -232,14 +232,6 @@ export default function Screens() {
                         <RefreshCw className="w-3 h-3 mr-1" />
                         Recarregar
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                        onClick={() => deleteMutation.mutate(screen.id)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
                     </div>
                     <div className="flex gap-2">
                       <Button
@@ -259,6 +251,14 @@ export default function Screens() {
                       >
                         <Tag className="w-3 h-3 mr-1" />
                         Cód. Etiqueta
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => deleteMutation.mutate(screen.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
