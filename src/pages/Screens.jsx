@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2, RefreshCw, Pencil, Tag } from "lucide-react";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2, RefreshCw, Pencil, Tag, X, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Screens() {
@@ -15,6 +15,7 @@ export default function Screens() {
   const [newScreen, setNewScreen] = useState({ name: "", location: "" });
   const [copiedCode, setCopiedCode] = useState(null);
   const [editingName, setEditingName] = useState(null); // { id, name }
+  const [editingLocation, setEditingLocation] = useState(null); // { id, location }
   const [labelCode, setLabelCode] = useState(null); // { id, code }
   const queryClient = useQueryClient();
   const { filterScreens } = useUserPermission();
@@ -63,6 +64,11 @@ export default function Screens() {
   const handleSaveName = () => {
     if (!editingName?.name?.trim()) { toast.error("Digite o nome"); return; }
     updateMutation.mutate({ id: editingName.id, data: { name: editingName.name } });
+  };
+
+  const handleSaveLocation = () => {
+    updateMutation.mutate({ id: editingLocation.id, data: { location: editingLocation.location } });
+    setEditingLocation(null);
   };
 
   const handleSavePairingCode = () => {
@@ -208,7 +214,29 @@ export default function Screens() {
                         <span className="font-medium text-slate-900">{screen.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-500">{screen.location || '—'}</td>
+                    <td className="px-4 py-3 text-sm text-slate-500">
+                      {editingLocation?.id === screen.id ? (
+                        <div className="flex items-center gap-1">
+                          <Input
+                            value={editingLocation.location}
+                            onChange={(e) => setEditingLocation({ ...editingLocation, location: e.target.value })}
+                            onKeyDown={(e) => { if (e.key === 'Enter') handleSaveLocation(); if (e.key === 'Escape') setEditingLocation(null); }}
+                            className="h-7 w-40 text-sm"
+                            autoFocus
+                          />
+                          <Button size="icon" variant="ghost" className="h-6 w-6 text-green-600" onClick={handleSaveLocation}><Check className="w-3.5 h-3.5" /></Button>
+                          <Button size="icon" variant="ghost" className="h-6 w-6 text-slate-400" onClick={() => setEditingLocation(null)}><X className="w-3.5 h-3.5" /></Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1 group">
+                          <span>{screen.location || '—'}</span>
+                          <Button size="icon" variant="ghost" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-slate-400"
+                            onClick={() => setEditingLocation({ id: screen.id, location: screen.location || '' })}>
+                            <Pencil className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         <code className="font-mono font-bold text-slate-800">{screen.pairing_code}</code>

@@ -7,13 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Clock, Monitor, List, Edit, FileVideo, Trash2 } from "lucide-react";
+import { Plus, Clock, Monitor, List, Edit, FileVideo, Trash2, Pencil, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
 export default function Playlists() {
   const [showDialog, setShowDialog] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editingName, setEditingName] = useState("");
   const [newPlaylist, setNewPlaylist] = useState({
     name: "",
     screen_id: "",
@@ -50,6 +52,20 @@ export default function Playlists() {
       toast.success("Playlist apagada com sucesso!");
     }
   });
+
+  const renameMutation = useMutation({
+    mutationFn: ({ id, name }) => base44.entities.Playlist.update(id, { name }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['playlists']);
+      setEditingId(null);
+      toast.success("Playlist renomeada!");
+    }
+  });
+
+  const saveRename = (playlist) => {
+    if (!editingName.trim()) return;
+    renameMutation.mutate({ id: playlist.id, name: editingName.trim() });
+  };
 
   const handleCreate = () => {
     if (!newPlaylist.name || !newPlaylist.screen_id) {
@@ -114,11 +130,31 @@ export default function Playlists() {
                 {playlists.map((playlist) => (
                   <tr key={playlist.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <div className="bg-blue-100 p-1.5 rounded">
+                     <div className="flex items-center gap-2">
+                        <div className="bg-blue-100 p-1.5 rounded flex-shrink-0">
                           <List className="w-4 h-4 text-blue-600" />
                         </div>
-                        <span className="font-medium text-slate-900">{playlist.name}</span>
+                        {editingId === playlist.id ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              value={editingName}
+                              onChange={(e) => setEditingName(e.target.value)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') saveRename(playlist); if (e.key === 'Escape') setEditingId(null); }}
+                              className="h-7 w-40 text-sm"
+                              autoFocus
+                            />
+                            <Button size="icon" variant="ghost" className="h-6 w-6 text-green-600" onClick={() => saveRename(playlist)}><Check className="w-3.5 h-3.5" /></Button>
+                            <Button size="icon" variant="ghost" className="h-6 w-6 text-slate-400" onClick={() => setEditingId(null)}><X className="w-3.5 h-3.5" /></Button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 group">
+                            <span className="font-medium text-slate-900">{playlist.name}</span>
+                            <Button size="icon" variant="ghost" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-slate-400"
+                              onClick={() => { setEditingId(playlist.id); setEditingName(playlist.name); }}>
+                              <Pencil className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     </td>
                     <td className="px-4 py-3">
