@@ -101,7 +101,7 @@ export default function Layout({ children, currentPageName }) {
 
         <div className="p-4 border-t border-slate-800">
           <div className="text-xs text-slate-500 text-center">
-            v1.0.0 • Base44 Platform
+            Avocado / LAB485
           </div>
         </div>
       </aside>
