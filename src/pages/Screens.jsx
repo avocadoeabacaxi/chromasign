@@ -7,13 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2, RefreshCw } from "lucide-react";
+import { Plus, Monitor, Radio, MonitorOff, Copy, Check, ExternalLink, Link as LinkIcon, Trash2, RefreshCw, Pencil, Tag } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Screens() {
   const [showDialog, setShowDialog] = useState(false);
   const [newScreen, setNewScreen] = useState({ name: "", location: "" });
   const [copiedCode, setCopiedCode] = useState(null);
+  const [editingName, setEditingName] = useState(null); // { id, name }
+  const [labelCode, setLabelCode] = useState(null); // { id, code }
   const queryClient = useQueryClient();
   const { filterScreens } = useUserPermission();
 
@@ -46,6 +48,26 @@ export default function Screens() {
     mutationFn: (id) => base44.entities.Screen.update(id, { reload_at: new Date().toISOString() }),
     onSuccess: () => toast.success("Comando de recarga enviado! 🔄")
   });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Screen.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['screens']);
+      setEditingName(null);
+      setLabelCode(null);
+      toast.success("Tela atualizada!");
+    }
+  });
+
+  const handleSaveName = () => {
+    if (!editingName?.name?.trim()) { toast.error("Digite o nome"); return; }
+    updateMutation.mutate({ id: editingName.id, data: { name: editingName.name } });
+  };
+
+  const handleSavePairingCode = () => {
+    if (!labelCode?.code?.trim()) { toast.error("Digite o código"); return; }
+    updateMutation.mutate({ id: labelCode.id, data: { pairing_code: labelCode.code.toUpperCase() } });
+  };
 
   const generatePairingCode = () => {
     return Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -221,6 +243,26 @@ export default function Screens() {
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 text-xs text-slate-600"
+                        onClick={() => setEditingName({ id: screen.id, name: screen.name })}
+                      >
+                        <Pencil className="w-3 h-3 mr-1" />
+                        Renomear
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 text-xs text-purple-600 hover:bg-purple-50"
+                        onClick={() => setLabelCode({ id: screen.id, code: screen.pairing_code })}
+                      >
+                        <Tag className="w-3 h-3 mr-1" />
+                        Cód. Etiqueta
+                      </Button>
+                    </div>
                   </div>
                   {screen.last_connection && (
                     <p className="text-xs text-slate-500">
@@ -272,6 +314,57 @@ export default function Screens() {
             </div>
             <Button onClick={handleCreate} className="w-full bg-blue-600 hover:bg-blue-700">
               Criar Tela
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Renomear tela */}
+      <Dialog open={!!editingName} onOpenChange={() => setEditingName(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Renomear Tela</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Novo Nome</Label>
+              <Input
+                placeholder="Ex: Recepção Principal"
+                value={editingName?.name || ""}
+                onChange={(e) => setEditingName({ ...editingName, name: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
+              />
+            </div>
+            <Button onClick={handleSaveName} className="w-full bg-blue-600 hover:bg-blue-700">
+              Salvar Nome
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Código de etiqueta */}
+      <Dialog open={!!labelCode} onOpenChange={() => setLabelCode(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Código de Etiqueta</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">
+              Informe o código impresso na etiqueta de identificação da tela. Ele será usado como código de pareamento.
+            </p>
+            <div>
+              <Label>Código da Etiqueta</Label>
+              <Input
+                placeholder="Ex: ABC123"
+                value={labelCode?.code || ""}
+                onChange={(e) => setLabelCode({ ...labelCode, code: e.target.value.toUpperCase() })}
+                onKeyDown={(e) => e.key === 'Enter' && handleSavePairingCode()}
+                className="font-mono text-lg tracking-widest"
+              />
+            </div>
+            <Button onClick={handleSavePairingCode} className="w-full bg-purple-600 hover:bg-purple-700">
+              <Tag className="w-4 h-4 mr-2" />
+              Aplicar Código
             </Button>
           </div>
         </DialogContent>
