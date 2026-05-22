@@ -7,8 +7,8 @@ export default function Layout({ children, currentPageName }) {
   const menuItems = [
     { name: "Dashboard", path: "dashboard", icon: LayoutDashboard },
     { name: "Telas", path: "screens", icon: Monitor },
-    { name: "Conteúdos", path: "contents", icon: FileVideo },
     { name: "Canais", path: "channels", icon: Tag },
+    { name: "Conteúdos", path: "contents", icon: FileVideo },
     { name: "Playlists", path: "playlists", icon: List },
     { name: "Aniversários", path: "birthdays", icon: Cake },
     { name: "Player", path: "player", icon: Play },
