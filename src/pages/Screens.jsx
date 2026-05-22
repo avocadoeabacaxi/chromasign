@@ -21,7 +21,8 @@ export default function Screens() {
 
   const { data: rawScreens = [] } = useQuery({
     queryKey: ['screens'],
-    queryFn: () => base44.entities.Screen.list('-created_date')
+    queryFn: () => base44.entities.Screen.list('-created_date'),
+    refetchInterval: 30000 // atualiza a cada 30s para refletir status real
   });
 
   const screens = filterScreens(rawScreens);
@@ -92,7 +93,16 @@ export default function Screens() {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const getStatusIcon = (status) => {
+  // Calcula status real: se last_connection foi há menos de 2min = online, senão offline/paired
+  const getRealStatus = (screen) => {
+    if (!screen.last_connection) return screen.status || 'paired';
+    const diffMs = Date.now() - new Date(screen.last_connection).getTime();
+    if (diffMs < 2 * 60 * 1000) return 'online';
+    return 'offline';
+  };
+
+  const getStatusIcon = (screen) => {
+    const status = getRealStatus(screen);
     switch(status) {
       case 'online': return <Radio className="w-5 h-5 text-green-500" />;
       case 'offline': return <MonitorOff className="w-5 h-5 text-red-500" />;
@@ -100,13 +110,16 @@ export default function Screens() {
     }
   };
 
-  const getStatusColor = (status) => {
+  const getStatusColor = (screen) => {
+    const status = getRealStatus(screen);
     switch(status) {
       case 'online': return 'bg-green-100 text-green-800 border-green-200';
       case 'offline': return 'bg-red-100 text-red-800 border-red-200';
       default: return 'bg-yellow-100 text-yellow-800 border-yellow-200';
     }
   };
+
+  const getStatusLabel = (screen) => getRealStatus(screen);
 
   const playerUrl = window.location.origin + "/player";
 
@@ -169,15 +182,15 @@ export default function Screens() {
               <CardHeader>
                 <div className="flex items-start justify-between">
                  <div className="flex items-center gap-3">
-                   {getStatusIcon(screen.status)}
+                   {getStatusIcon(screen)}
                    <div>
                      <CardTitle className="text-lg">{screen.name}</CardTitle>
                      <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
                    </div>
                  </div>
                  <div className="flex items-center gap-2">
-                   <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen.status)}`}>
-                     {screen.status}
+                   <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen)}`}>
+                     {getStatusLabel(screen)}
                    </span>
                    <Button
                      size="sm"

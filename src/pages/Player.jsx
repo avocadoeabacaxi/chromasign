@@ -62,6 +62,30 @@ export default function Player() {
     };
   }, []);
 
+  // Heartbeat: atualiza last_connection a cada 30s e marca offline ao fechar
+  useEffect(() => {
+    if (!screen?.id) return;
+
+    const sendHeartbeat = () => {
+      base44.entities.Screen.update(screen.id, {
+        status: 'online',
+        last_connection: new Date().toISOString()
+      });
+    };
+
+    const heartbeatInterval = setInterval(sendHeartbeat, 30000);
+
+    const handleUnload = () => {
+      base44.entities.Screen.update(screen.id, { status: 'offline' });
+    };
+    window.addEventListener('beforeunload', handleUnload);
+
+    return () => {
+      clearInterval(heartbeatInterval);
+      window.removeEventListener('beforeunload', handleUnload);
+    };
+  }, [screen?.id]);
+
   // Subscribe to screen updates
   useEffect(() => {
     if (!screen?.id) return;
