@@ -176,120 +176,9 @@ export default function Screens() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {screens.map((screen) => (
-            <Card key={screen.id} className="hover:shadow-lg transition-all">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                 <div className="flex items-center gap-3">
-                   {getStatusIcon(screen)}
-                   <div>
-                     <CardTitle className="text-lg">{screen.name}</CardTitle>
-                     <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
-                   </div>
-                 </div>
-                 <div className="flex items-center gap-2">
-                   <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen)}`}>
-                     {getStatusLabel(screen)}
-                   </span>
-                   <Button
-                     size="sm"
-                     variant="ghost"
-                     className="text-red-400 hover:text-red-600 hover:bg-red-50 h-7 w-7 p-0"
-                     onClick={() => deleteMutation.mutate(screen.id)}
-                   >
-                     <Trash2 className="w-4 h-4" />
-                   </Button>
-                 </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    <div className="bg-slate-50 p-3 rounded-lg">
-                      <p className="text-xs text-slate-600 mb-1">Código de Pareamento</p>
-                      <div className="flex items-center justify-between">
-                        <code className="text-lg font-mono font-bold text-slate-900">
-                          {screen.pairing_code}
-                        </code>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => copyCode(screen.pairing_code)}
-                        >
-                          {copiedCode === screen.pairing_code ? (
-                            <Check className="w-4 h-4 text-green-600" />
-                          ) : (
-                            <Copy className="w-4 h-4" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="bg-green-50 p-3 rounded-lg border border-green-200">
-                       <div className="flex items-center justify-between">
-                         <p className="text-xs text-green-700 font-semibold">🔗 Link Permanente</p>
-                         <Button size="sm" variant="outline" className="h-7 text-xs border-green-300 text-green-700 hover:bg-green-100"
-                           onClick={() => { navigator.clipboard.writeText(window.location.origin + '/player?code=' + screen.pairing_code); toast.success('Link copiado!'); }}
-                         >
-                           <Copy className="w-3 h-3 mr-1" />
-                           Copiar Link
-                         </Button>
-                       </div>
-                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs"
-                        onClick={openPlayerInNewTab}
-                      >
-                        <ExternalLink className="w-3 h-3 mr-1" />
-                        Abrir Player
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs text-blue-600 hover:bg-blue-50"
-                        onClick={() => reloadMutation.mutate(screen.id)}
-                      >
-                        <RefreshCw className="w-3 h-3 mr-1" />
-                        Recarregar
-                      </Button>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs text-slate-600"
-                        onClick={() => setEditingName({ id: screen.id, name: screen.name })}
-                      >
-                        <Pencil className="w-3 h-3 mr-1" />
-                        Renomear
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs text-purple-600 hover:bg-purple-50"
-                        onClick={() => setLabelCode({ id: screen.id, code: screen.pairing_code })}
-                      >
-                        <Tag className="w-3 h-3 mr-1" />
-                        Cód. Etiqueta
-                      </Button>
-
-                    </div>
-                  </div>
-                  {screen.last_connection && (
-                    <p className="text-xs text-slate-500">
-                      Última conexão: {new Date(screen.last_connection).toLocaleString('pt-BR')}
-                    </p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-
-          {screens.length === 0 && (
-            <div className="col-span-full text-center py-16">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          {screens.length === 0 ? (
+            <div className="text-center py-16">
               <Monitor className="w-16 h-16 text-slate-300 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-slate-900 mb-2">Nenhuma tela cadastrada</h3>
               <p className="text-slate-600 mb-6">Crie sua primeira tela para começar</p>
@@ -298,6 +187,72 @@ export default function Screens() {
                 Nova Tela
               </Button>
             </div>
+          ) : (
+            <table className="w-full">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Tela</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Localização</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Código</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Última Conexão</th>
+                  <th className="px-4 py-3"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {screens.map((screen) => (
+                  <tr key={screen.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        {getStatusIcon(screen)}
+                        <span className="font-medium text-slate-900">{screen.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-slate-500">{screen.location || '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <code className="font-mono font-bold text-slate-800">{screen.pairing_code}</code>
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copyCode(screen.pairing_code)}>
+                          {copiedCode === screen.pairing_code ? <Check className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3" />}
+                        </Button>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`text-xs px-2 py-1 rounded-full border ${getStatusColor(screen)}`}>
+                        {getStatusLabel(screen)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">
+                      {screen.last_connection ? new Date(screen.last_connection).toLocaleString('pt-BR') : '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1 justify-end">
+                        <Button size="sm" variant="ghost" className="text-xs text-slate-600"
+                          onClick={() => { navigator.clipboard.writeText(window.location.origin + '/player?code=' + screen.pairing_code); toast.success('Link copiado!'); }}>
+                          <Copy className="w-3 h-3 mr-1" />Link
+                        </Button>
+                        <Button size="sm" variant="ghost" className="text-xs text-blue-600"
+                          onClick={() => reloadMutation.mutate(screen.id)}>
+                          <RefreshCw className="w-3 h-3 mr-1" />Recarregar
+                        </Button>
+                        <Button size="sm" variant="ghost" className="text-xs text-slate-600"
+                          onClick={() => setEditingName({ id: screen.id, name: screen.name })}>
+                          <Pencil className="w-3 h-3 mr-1" />Renomear
+                        </Button>
+                        <Button size="sm" variant="ghost" className="text-xs text-purple-600"
+                          onClick={() => setLabelCode({ id: screen.id, code: screen.pairing_code })}>
+                          <Tag className="w-3 h-3 mr-1" />Etiqueta
+                        </Button>
+                        <Button size="sm" variant="ghost" className="text-red-400 hover:text-red-600 h-7 w-7 p-0"
+                          onClick={() => deleteMutation.mutate(screen.id)}>
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>
