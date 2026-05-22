@@ -42,21 +42,17 @@ export default function PlaylistEditor() {
   });
 
   useEffect(() => {
-    const loadItems = async () => {
-      const sorted = [...playlistItems].sort((a, b) => a.order - b.order);
-      const withContent = await Promise.all(
-        sorted.map(async (item) => {
-          const content = await base44.entities.Content.filter({ id: item.content_id });
-          return { ...item, content: content[0] };
-        })
-      );
-      setItems(withContent);
-    };
-    
-    if (playlistItems.length > 0) {
-      loadItems();
+    if (playlistItems.length === 0) {
+      setItems([]);
+      return;
     }
-  }, [playlistItems]);
+    const sorted = [...playlistItems].sort((a, b) => a.order - b.order);
+    const withContent = sorted.map((item) => {
+      const content = contents.find(c => c.id === item.content_id);
+      return { ...item, content };
+    });
+    setItems(withContent);
+  }, [playlistItems, contents]);
 
   const addItemMutation = useMutation({
     mutationFn: (data) => base44.entities.PlaylistItem.create(data),
