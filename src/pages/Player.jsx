@@ -100,8 +100,10 @@ export default function Player() {
           window.location.reload();
           return;
         }
+        // Only reload playlist if it actually changed (not on heartbeat updates)
+        const playlistChanged = event.data.current_playlist_id !== screen.current_playlist_id;
         setScreen(event.data);
-        if (event.data.current_playlist_id) {
+        if (playlistChanged && event.data.current_playlist_id) {
           loadPlaylist(event.data.current_playlist_id);
         }
       }
