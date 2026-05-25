@@ -118,14 +118,18 @@ export default function Player() {
     if (playlistItems.length === 0 || !currentContent) return;
     if (currentContent.content?.type === 'video') return;
     
-    const duration = (currentContent.duration_override || currentContent.content?.duration || 10) * 1000;
+    const durationOverride = currentContent.duration_override;
+    const contentDuration = currentContent.content?.duration;
+    const duration = (durationOverride != null ? durationOverride : (contentDuration || 10)) * 1000;
+
+    console.log(`[Player] Conteúdo: ${currentContent.content?.title}, duração: ${duration/1000}s (override=${durationOverride}, content=${contentDuration})`);
     
     const timer = setTimeout(() => {
       rotateContent();
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [currentContent, playlistItems]);
+  }, [currentIndex, playlistItems]);
 
   const loadScreen = async (screenId) => {
     try {
