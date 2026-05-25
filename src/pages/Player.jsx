@@ -24,6 +24,7 @@ export default function Player() {
   const prevCategoryRef = React.useRef(null);
   const currentIndexRef = React.useRef(0);
   const playlistItemsRef = React.useRef([]);
+  const rotateContentRef = React.useRef(null);
 
   // Check if already paired — URL param takes priority, then localStorage
   useEffect(() => {
@@ -120,16 +121,19 @@ export default function Player() {
     if (playlistItems.length === 0 || !currentContent) return;
     if (currentContent.content?.type === 'video') return;
     
-    const durationOverride = currentContent.duration_override;
-    const contentDuration = currentContent.content?.duration;
-    const duration = (durationOverride != null ? durationOverride : (contentDuration || 10)) * 1000;
+    const item = playlistItemsRef.current[currentIndexRef.current];
+    const durationOverride = item?.duration_override;
+    const contentDuration = item?.content?.duration;
+    const duration = (durationOverride != null && durationOverride !== 0 ? durationOverride : (contentDuration || 10)) * 1000;
+
+    console.log(`[Player] "${item?.content?.title}" → ${duration/1000}s (override=${durationOverride}, content=${contentDuration})`);
 
     const timer = setTimeout(() => {
-      rotateContent();
+      rotateContentRef.current?.();
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [currentIndex, playlistItems]);
+  }, [currentIndex]);
 
   const loadScreen = async (screenId) => {
     try {
@@ -194,6 +198,9 @@ export default function Player() {
       setTimeout(() => setIsTransitioning(false), 50);
     }, 600);
   };
+
+  // Keep ref always up to date so the timer can call the latest version
+  rotateContentRef.current = rotateContent;
 
   const pairWithCode = async (code) => {
     setPairing(true);
