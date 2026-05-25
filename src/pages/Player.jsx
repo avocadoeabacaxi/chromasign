@@ -240,7 +240,7 @@ export default function Player() {
       case 'video':
         return (
           <video
-            key={content.id}
+            key={currentIndex}
             src={content.file_url}
             autoPlay
             muted
