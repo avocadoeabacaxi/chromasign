@@ -124,7 +124,7 @@ export default function Player() {
     const item = playlistItemsRef.current[currentIndexRef.current];
     const durationOverride = item?.duration_override;
     const contentDuration = item?.content?.duration;
-    const duration = (durationOverride != null && durationOverride !== 0 ? durationOverride : (contentDuration || 10)) * 1000;
+    const duration = (durationOverride != null ? durationOverride : contentDuration ?? 10) * 1000;
 
     console.log(`[Player] "${item?.content?.title}" → ${duration/1000}s (override=${durationOverride}, content=${contentDuration})`);
 
@@ -158,12 +158,12 @@ export default function Player() {
       const items = await base44.entities.PlaylistItem.filter({ playlist_id: playlistId });
       const sortedItems = items.sort((a, b) => a.order - b.order);
       
-      const itemsWithContent = await Promise.all(
-        sortedItems.map(async (item) => {
-          const contents = await base44.entities.Content.filter({ id: item.content_id });
-          return { ...item, content: contents[0] };
-        })
-      );
+      const allContents = await base44.entities.Content.list();
+      const contentMap = Object.fromEntries(allContents.map(c => [c.id, c]));
+      const itemsWithContent = sortedItems.map((item) => ({
+        ...item,
+        content: contentMap[item.content_id]
+      }));
       
       setPlaylistItems(itemsWithContent);
       playlistItemsRef.current = itemsWithContent;
