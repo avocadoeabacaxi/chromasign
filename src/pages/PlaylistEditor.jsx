@@ -88,7 +88,10 @@ export default function PlaylistEditor() {
   const updateDurationMutation = useMutation({
     mutationFn: ({ itemId, duration }) => 
       base44.entities.PlaylistItem.update(itemId, { duration_override: duration }),
-    onSuccess: () => {
+    onSuccess: (_, { itemId, duration }) => {
+      setItems(prev => prev.map(item => 
+        item.id === itemId ? { ...item, duration_override: duration } : item
+      ));
       queryClient.invalidateQueries(['playlistItems', playlistId]);
       setEditingDuration(null);
       setNewDuration("");
