@@ -28,55 +28,59 @@ export default function Layout({ children, currentPageName }) {
     return children;
   }
 
+  const renderMenuItem = (item) => {
+    const Icon = item.icon;
+    const isActive = currentPageName?.toLowerCase() === item.path.toLowerCase();
+
+    return (
+      <li key={item.path}>
+        <Link
+          to={createPageUrl(item.path)}
+          className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all relative ${
+            isActive
+              ? 'bg-pink-500/10 text-pink-400 font-semibold'
+              : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+          }`}
+        >
+          {isActive && (
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 bg-pink-500 rounded-r-full" />
+          )}
+          <Icon className="w-5 h-5" />
+          <span className="text-sm">{item.name}</span>
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <div className="flex min-h-screen bg-slate-50">
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 text-white flex flex-col">
-        <div className="p-6 border-b border-slate-800 bg-white">
+      <aside className="w-64 bg-slate-950 text-white flex flex-col">
+        <div className="px-6 py-5 flex items-center justify-center border-b border-slate-800/60">
           <img
-            src="https://media.base44.com/images/public/699cdedf90a336ec924bee9d/48c1686ef_avocasign.png"
+            src="https://media.base44.com/images/public/699cdedf90a336ec924bee9d/70b382769_avocadologo.png"
             alt="AvocaSign"
-            className="h-20 w-auto"
+            className="h-10 w-auto"
           />
-          <p className="text-sm text-slate-600 mt-2">Plataforma de Gestão de TV</p>
         </div>
-        
-        <nav className="flex-1 p-4">
-          <ul className="space-y-1">
-            {mainMenuItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPageName?.toLowerCase() === item.path.toLowerCase();
-              
-              return (
-                <li key={item.path}>
-                  <Link
-                    to={createPageUrl(item.path)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                      isActive
-                        ? 'bg-blue-600 text-white'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span className="font-medium">{item.name}</span>
-                  </Link>
-                </li>
-              );
-            })}
+
+        <nav className="flex-1 p-3 overflow-y-auto">
+          <ul className="space-y-0.5">
+            {mainMenuItems.map(renderMenuItem)}
 
             {/* Configurações colapsável */}
-            <li>
+            <li className="pt-2">
               <button
                 onClick={() => setSettingsOpen(!settingsOpen)}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-slate-300 hover:bg-slate-800 hover:text-white"
               >
                 <Settings className="w-5 h-5" />
-                <span className="font-medium flex-1 text-left">Configurações</span>
+                <span className="text-sm flex-1 text-left">Configurações</span>
                 {settingsOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </button>
 
               {settingsOpen && (
-                <ul className="mt-1 ml-4 space-y-1 border-l border-slate-700 pl-3">
+                <ul className="mt-1 ml-3 space-y-0.5 border-l border-slate-800 pl-2">
                   {settingsItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = currentPageName?.toLowerCase() === item.path.toLowerCase();
@@ -87,7 +91,7 @@ export default function Layout({ children, currentPageName }) {
                           to={createPageUrl(item.path)}
                           className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all text-sm ${
                             isActive
-                              ? 'bg-blue-600 text-white'
+                              ? 'bg-pink-500/10 text-pink-400 font-semibold'
                               : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                           }`}
                         >
@@ -103,7 +107,7 @@ export default function Layout({ children, currentPageName }) {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-slate-800/60">
           <div className="text-xs text-slate-500 text-center">
             Avocado / LAB485
           </div>
@@ -111,7 +115,7 @@ export default function Layout({ children, currentPageName }) {
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-auto bg-slate-50">
         {children}
       </main>
     </div>
