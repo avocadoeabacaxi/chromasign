@@ -36,7 +36,7 @@ export default function Layout({ children, currentPageName }) {
           <img
             src="https://media.base44.com/images/public/699cdedf90a336ec924bee9d/48c1686ef_avocasign.png"
             alt="AvocaSign"
-            className="h-14 w-auto"
+            className="h-20 w-auto"
           />
           <p className="text-sm text-slate-600 mt-2">Plataforma de Gestão de TV</p>
         </div>
