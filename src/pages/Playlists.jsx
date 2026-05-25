@@ -11,8 +11,10 @@ import { Plus, Clock, Monitor, List, Edit, FileVideo, Trash2, Pencil, Check, X }
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { useUserPermission } from "@/hooks/useUserPermission";
 
 export default function Playlists() {
+  const { isRestricted, allowedScreenIds, userEmail, isAdmin } = useUserPermission();
   const [showDialog, setShowDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingPlaylist, setEditingPlaylist] = useState(null);
@@ -27,15 +29,31 @@ export default function Playlists() {
   });
   const queryClient = useQueryClient();
 
-  const { data: playlists = [] } = useQuery({
+  const { data: allPlaylists = [] } = useQuery({
     queryKey: ['playlists'],
     queryFn: () => base44.entities.Playlist.list('-created_date')
   });
 
-  const { data: screens = [] } = useQuery({
+  const { data: allScreens = [] } = useQuery({
     queryKey: ['screens'],
     queryFn: () => base44.entities.Screen.list()
   });
+
+  // Filter screens: admin sees all, restricted users see only allowed
+  const screens = React.useMemo(() => {
+    if (!isRestricted) return allScreens;
+    if (allowedScreenIds.length === 0) return allScreens;
+    return allScreens.filter(s => allowedScreenIds.includes(s.id));
+  }, [allScreens, isRestricted, allowedScreenIds]);
+
+  // Filter playlists: must be on an allowed screen OR created by current user
+  const playlists = React.useMemo(() => {
+    if (!isRestricted) return allPlaylists;
+    const allowedSet = new Set(allowedScreenIds);
+    return allPlaylists.filter(p =>
+      allowedSet.has(p.screen_id) || p.created_by === userEmail
+    );
+  }, [allPlaylists, isRestricted, allowedScreenIds, userEmail]);
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Playlist.create(data),

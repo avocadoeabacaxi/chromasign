@@ -3,13 +3,16 @@ import { base44 } from "@/api/base44Client";
 import { useState, useEffect } from "react";
 
 export function useUserPermission() {
-  const [userEmail, setUserEmail] = useState(null);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     base44.auth.me().then((u) => {
-      if (u) setUserEmail(u.email);
+      if (u) setUser(u);
     }).catch(() => {});
   }, []);
+
+  const userEmail = user?.email || null;
+  const isAdmin = user?.role === 'admin';
 
   const { data: permissions = [] } = useQuery({
     queryKey: ['user_permissions'],
@@ -18,20 +21,25 @@ export function useUserPermission() {
   });
 
   const perm = permissions.find(p => p.user_email === userEmail);
+  // Admins bypass all restrictions
+  const isRestricted = !isAdmin && (perm?.is_restricted ?? false);
 
   return {
-    isRestricted: perm?.is_restricted ?? false,
+    user,
+    userEmail,
+    isAdmin,
+    isRestricted,
     allowedScreenIds: perm?.allowed_screen_ids ?? [],
     allowedContentIds: perm?.allowed_content_ids ?? [],
     filterScreens: (screens) => {
-      if (!perm?.is_restricted) return screens;
-      const ids = perm.allowed_screen_ids || [];
+      if (!isRestricted) return screens;
+      const ids = perm?.allowed_screen_ids || [];
       if (ids.length === 0) return screens;
       return screens.filter(s => ids.includes(s.id));
     },
     filterContents: (contents) => {
-      if (!perm?.is_restricted) return contents;
-      const ids = perm.allowed_content_ids || [];
+      if (!isRestricted) return contents;
+      const ids = perm?.allowed_content_ids || [];
       if (ids.length === 0) return contents;
       return contents.filter(c => ids.includes(c.id));
     }
