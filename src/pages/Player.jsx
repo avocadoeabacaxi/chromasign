@@ -22,6 +22,8 @@ export default function Player() {
   const [showStatus, setShowStatus] = useState(false);
   const mouseTimeoutRef = React.useRef(null);
   const prevCategoryRef = React.useRef(null);
+  const currentIndexRef = React.useRef(0);
+  const playlistItemsRef = React.useRef([]);
 
   // Check if already paired — URL param takes priority, then localStorage
   useEffect(() => {
@@ -122,8 +124,6 @@ export default function Player() {
     const contentDuration = currentContent.content?.duration;
     const duration = (durationOverride != null ? durationOverride : (contentDuration || 10)) * 1000;
 
-    console.log(`[Player] Conteúdo: ${currentContent.content?.title}, duração: ${duration/1000}s (override=${durationOverride}, content=${contentDuration})`);
-    
     const timer = setTimeout(() => {
       rotateContent();
     }, duration);
@@ -162,9 +162,11 @@ export default function Player() {
       );
       
       setPlaylistItems(itemsWithContent);
+      playlistItemsRef.current = itemsWithContent;
       if (itemsWithContent.length > 0) {
         setCurrentContent(itemsWithContent[0]);
         setCurrentIndex(0);
+        currentIndexRef.current = 0;
       }
     } catch (error) {
       console.error("Error loading playlist:", error);
@@ -172,21 +174,23 @@ export default function Player() {
   };
 
   const rotateContent = () => {
-    if (playlistItems.length === 0) return;
+    const items = playlistItemsRef.current;
+    if (items.length === 0) return;
 
-    const nextIndex = (currentIndex + 1) % playlistItems.length;
-    const currentCat = currentContent?.content?.channel_id || currentContent?.content?.type;
-    const nextCat = playlistItems[nextIndex]?.content?.channel_id || playlistItems[nextIndex]?.content?.type;
+    const idx = currentIndexRef.current;
+    const nextIndex = (idx + 1) % items.length;
+    const currentCat = items[idx]?.content?.channel_id || items[idx]?.content?.type;
+    const nextCat = items[nextIndex]?.content?.channel_id || items[nextIndex]?.content?.type;
     const isSameCat = currentCat === nextCat;
 
-    // Use special transition only when category changes
     const type = isSameCat ? 'fade' : 'slide';
     setTransitionType(type);
     setIsTransitioning(true);
 
     setTimeout(() => {
+      currentIndexRef.current = nextIndex;
       setCurrentIndex(nextIndex);
-      setCurrentContent(playlistItems[nextIndex]);
+      setCurrentContent(items[nextIndex]);
       setTimeout(() => setIsTransitioning(false), 50);
     }, 600);
   };
