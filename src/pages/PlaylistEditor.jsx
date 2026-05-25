@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,6 @@ export default function PlaylistEditor() {
   const urlParams = new URLSearchParams(window.location.search);
   const playlistId = urlParams.get('id');
   
-  const [items, setItems] = useState([]);
   const [showDialog, setShowDialog] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
   const [editingDuration, setEditingDuration] = useState(null);
@@ -41,17 +40,12 @@ export default function PlaylistEditor() {
     queryFn: () => base44.entities.Content.list()
   });
 
-  useEffect(() => {
-    if (playlistItems.length === 0) {
-      setItems([]);
-      return;
-    }
-    const sorted = [...playlistItems].sort((a, b) => a.order - b.order);
-    const withContent = sorted.map((item) => {
-      const content = contents.find(c => c.id === item.content_id);
-      return { ...item, content };
-    });
-    setItems(withContent);
+  const items = useMemo(() => {
+    if (playlistItems.length === 0) return [];
+    const contentMap = new Map(contents.map(c => [c.id, c]));
+    return [...playlistItems]
+      .sort((a, b) => a.order - b.order)
+      .map(item => ({ ...item, content: contentMap.get(item.content_id) }));
   }, [playlistItems, contents]);
 
   const addItemMutation = useMutation({
@@ -121,7 +115,6 @@ export default function PlaylistEditor() {
     const [removed] = newItems.splice(result.source.index, 1);
     newItems.splice(result.destination.index, 0, removed);
 
-    setItems(newItems);
     updateOrderMutation.mutate(newItems);
   };
 
