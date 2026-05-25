@@ -32,9 +32,13 @@ export default function Layout({ children, currentPageName }) {
     <div className="flex min-h-screen bg-slate-50">
       {/* Sidebar */}
       <aside className="w-64 bg-slate-900 text-white flex flex-col">
-        <div className="p-6 border-b border-slate-800">
-          <h1 className="text-2xl font-bold">Digital Signage</h1>
-          <p className="text-sm text-slate-400 mt-1">Plataforma de Gestão</p>
+        <div className="p-6 border-b border-slate-800 bg-white">
+          <img
+            src="https://media.base44.com/images/public/699cdedf90a336ec924bee9d/48c1686ef_avocasign.png"
+            alt="AvocaSign"
+            className="h-10 w-auto"
+          />
+          <p className="text-sm text-slate-600 mt-2">Plataforma de Gestão de TV</p>
         </div>
         
         <nav className="flex-1 p-4">
