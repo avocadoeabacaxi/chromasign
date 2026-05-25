@@ -9,22 +9,33 @@ import { Monitor, Radio, MonitorOff, FileVideo, Layout, TrendingUp } from "lucid
 export default function Dashboard() {
   const { data: screens = [] } = useQuery({
     queryKey: ['screens'],
-    queryFn: () => base44.entities.Screen.list()
+    queryFn: () => base44.entities.Screen.list('-created_date'),
+    refetchInterval: 30000
   });
 
   const { data: contents = [] } = useQuery({
     queryKey: ['contents'],
-    queryFn: () => base44.entities.Content.list()
+    queryFn: () => base44.entities.Content.list(),
+    refetchInterval: 30000
   });
 
   const { data: playlists = [] } = useQuery({
     queryKey: ['playlists'],
-    queryFn: () => base44.entities.Playlist.list()
+    queryFn: () => base44.entities.Playlist.list(),
+    refetchInterval: 30000
   });
 
-  const onlineScreens = screens.filter(s => s.status === 'online').length;
-  const offlineScreens = screens.filter(s => s.status === 'offline').length;
-  const pairedScreens = screens.filter(s => s.status === 'paired').length;
+  // Mesma lógica da página Telas: online se last_connection < 3min
+  const getRealStatus = (screen) => {
+    if (!screen.last_connection) return screen.status || 'paired';
+    const diffMs = Date.now() - new Date(screen.last_connection).getTime();
+    if (diffMs < 3 * 60 * 1000) return 'online';
+    return 'offline';
+  };
+
+  const onlineScreens = screens.filter(s => getRealStatus(s) === 'online').length;
+  const offlineScreens = screens.filter(s => getRealStatus(s) === 'offline').length;
+  const pairedScreens = screens.filter(s => getRealStatus(s) === 'paired').length;
 
   const stats = [
     { title: "Telas Online", value: onlineScreens, icon: Radio, color: "bg-green-500", link: "/screens" },
@@ -75,21 +86,24 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {screens.slice(0, 5).map((screen) => (
-                  <div key={screen.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-3 h-3 rounded-full ${
-                        screen.status === 'online' ? 'bg-green-500' :
-                        screen.status === 'offline' ? 'bg-red-500' : 'bg-yellow-500'
-                      }`} />
-                      <div>
-                        <p className="font-medium text-slate-900">{screen.name}</p>
-                        <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
+                {screens.slice(0, 5).map((screen) => {
+                  const status = getRealStatus(screen);
+                  return (
+                    <div key={screen.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${
+                          status === 'online' ? 'bg-green-500' :
+                          status === 'offline' ? 'bg-red-500' : 'bg-yellow-500'
+                        }`} />
+                        <div>
+                          <p className="font-medium text-slate-900">{screen.name}</p>
+                          <p className="text-sm text-slate-500">{screen.location || 'Sem localização'}</p>
+                        </div>
                       </div>
+                      <span className="text-xs text-slate-500 capitalize">{status}</span>
                     </div>
-                    <span className="text-xs text-slate-500 capitalize">{screen.status}</span>
-                  </div>
-                ))}
+                  );
+                })}
                 {screens.length === 0 && (
                   <p className="text-center text-slate-500 py-8">Nenhuma tela cadastrada</p>
                 )}
