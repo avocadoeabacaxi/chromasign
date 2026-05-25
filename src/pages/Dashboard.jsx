@@ -96,7 +96,10 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {screens.slice(0, 5).map((screen) => {
+                {[...screens].sort((a, b) => {
+                  const order = { online: 0, paired: 1, offline: 2 };
+                  return (order[getRealStatus(a)] ?? 3) - (order[getRealStatus(b)] ?? 3);
+                }).slice(0, 5).map((screen) => {
                   const status = getRealStatus(screen);
                   return (
                     <div key={screen.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">

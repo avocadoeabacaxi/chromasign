@@ -27,6 +27,20 @@ export default function Screens() {
 
   const screens = filterScreens(rawScreens);
 
+  // Ordena: online → paired → offline
+  const sortedScreens = [...screens].sort((a, b) => {
+    const order = { online: 0, paired: 1, offline: 2 };
+    const sa = (() => {
+      if (!a.last_connection) return a.status || 'paired';
+      return (Date.now() - new Date(a.last_connection).getTime()) < 3 * 60 * 1000 ? 'online' : 'offline';
+    })();
+    const sb = (() => {
+      if (!b.last_connection) return b.status || 'paired';
+      return (Date.now() - new Date(b.last_connection).getTime()) < 3 * 60 * 1000 ? 'online' : 'offline';
+    })();
+    return (order[sa] ?? 3) - (order[sb] ?? 3);
+  });
+
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Screen.create(data),
     onSuccess: () => {
@@ -164,7 +178,7 @@ export default function Screens() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {screens.map((screen) => (
+                {sortedScreens.map((screen) => (
                   <tr key={screen.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
