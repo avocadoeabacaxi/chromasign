@@ -102,11 +102,12 @@ export default function PlaylistEditor() {
         throw new Error("Esta playlist não está associada a uma tela");
       }
       await base44.entities.Screen.update(playlist.screen_id, {
-        current_playlist_id: playlistId
+        current_playlist_id: playlistId,
+        reload_at: new Date().toISOString()
       });
     },
     onSuccess: () => {
-      toast.success("Playlist exportada para o player com sucesso!");
+      toast.success("Playlist salva! O player será atualizado automaticamente.");
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao exportar playlist");
