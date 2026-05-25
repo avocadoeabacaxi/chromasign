@@ -10,7 +10,10 @@ export default function Dashboard() {
   const { data: screens = [] } = useQuery({
     queryKey: ['screens'],
     queryFn: () => base44.entities.Screen.list('-created_date'),
-    refetchInterval: 30000
+    refetchInterval: 15000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0
   });
 
   const { data: contents = [] } = useQuery({
@@ -24,6 +27,13 @@ export default function Dashboard() {
     queryFn: () => base44.entities.Playlist.list(),
     refetchInterval: 30000
   });
+
+  // Tick local a cada 10s para recalcular status mesmo sem novo fetch
+  const [, setTick] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => setTick((v) => v + 1), 10000);
+    return () => clearInterval(t);
+  }, []);
 
   // Mesma lógica da página Telas: online se last_connection < 3min
   const getRealStatus = (screen) => {
