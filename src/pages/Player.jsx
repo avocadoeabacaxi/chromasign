@@ -116,17 +116,17 @@ export default function Player() {
     loadPlaylist(screen.current_playlist_id);
   }, [screen?.current_playlist_id]);
 
-  // Rotate content based on duration (skip for videos — they use onEnded)
+  // Rotate content based on duration (applies to ALL types, including video)
   useEffect(() => {
     if (playlistItems.length === 0) return;
     const item = playlistItems[currentIndex];
-    if (!item || item.content?.type === 'video') return;
+    if (!item) return;
 
     const durationOverride = item.duration_override;
     const contentDuration = item.content?.duration;
     const duration = (durationOverride != null ? durationOverride : contentDuration ?? 10) * 1000;
 
-    console.log(`[Player] "${item.content?.title}" → ${duration/1000}s (override=${durationOverride}, content=${contentDuration})`);
+    console.log(`[Player] [${currentIndex}] "${item.content?.title}" (${item.content?.type}) → ${duration/1000}s (override=${durationOverride}, content=${contentDuration})`);
 
     const timer = setTimeout(() => {
       rotateContentRef.current?.();
@@ -259,8 +259,8 @@ export default function Player() {
             src={content.file_url}
             autoPlay
             muted
+            loop
             className="w-full h-full object-cover"
-            onEnded={rotateContent}
           />
         );
       case 'image':
