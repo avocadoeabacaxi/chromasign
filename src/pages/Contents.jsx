@@ -56,6 +56,14 @@ export default function Contents() {
     }
   });
 
+  const updateChannelMutation = useMutation({
+    mutationFn: ({ id, channel_id }) => base44.entities.Content.update(id, { channel_id }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['contents']);
+      toast.success("Canal atualizado!");
+    }
+  });
+
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -185,7 +193,22 @@ export default function Contents() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-slate-600 capitalize">{content.type}</td>
-                      <td className="px-6 py-4 text-sm text-slate-600">{channel?.name || <span className="text-slate-400">—</span>}</td>
+                      <td className="px-6 py-4 text-sm text-slate-600">
+                        <Select
+                          value={content.channel_id || "none"}
+                          onValueChange={(v) => updateChannelMutation.mutate({ id: content.id, channel_id: v === "none" ? "" : v })}
+                        >
+                          <SelectTrigger className="h-8 w-40 text-sm">
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            {channels.map(ch => (
+                              <SelectItem key={ch.id} value={ch.id}>{ch.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </td>
                       <td className="px-6 py-4 text-sm text-slate-600">{content.duration || 0}s</td>
                       <td className="px-6 py-4 text-right">
                         <Button
