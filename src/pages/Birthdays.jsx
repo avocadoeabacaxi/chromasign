@@ -21,9 +21,15 @@ export default function Birthdays() {
 
   const queryClient = useQueryClient();
 
-  const { data: birthdays = [] } = useQuery({
+  const { data: birthdaysRaw = [] } = useQuery({
     queryKey: ['birthdays'],
-    queryFn: () => base44.entities.Birthday.list('-birth_date')
+    queryFn: () => base44.entities.Birthday.list()
+  });
+
+  const birthdays = [...birthdaysRaw].sort((a, b) => {
+    const [, am, ad] = a.birth_date.split('-').map(Number);
+    const [, bm, bd] = b.birth_date.split('-').map(Number);
+    return am - bm || ad - bd;
   });
 
   const createMutation = useMutation({
