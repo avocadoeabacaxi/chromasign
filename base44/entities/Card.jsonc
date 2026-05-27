@@ -1,0 +1,65 @@
+{
+  "name": "Card",
+  "type": "object",
+  "properties": {
+    "Nome": {
+      "type": "string",
+      "description": "Nome do card"
+    },
+    "Identificador": {
+      "type": "string",
+      "description": "ID \u00fanico do card"
+    },
+    "Fluxos": {
+      "type": "string",
+      "description": "Fluxos do card separados por |"
+    },
+    "Coluna atual": {
+      "type": "string",
+      "description": "Coluna atual do card"
+    },
+    "Data de inicio no fluxo": {
+      "type": "string",
+      "description": "Datas de in\u00edcio nos fluxos"
+    },
+    "Status": {
+      "type": "string",
+      "description": "Status do card"
+    },
+    "Tags": {
+      "type": "string",
+      "description": "Tags do card"
+    },
+    "Data de entrega": {
+      "type": "string",
+      "description": "Data prevista de entrega"
+    },
+    "\u00daltima intera\u00e7\u00e3o": {
+      "type": "string",
+      "description": "Data da \u00faltima intera\u00e7\u00e3o"
+    },
+    "Criado em": {
+      "type": "string",
+      "description": "Data de cria\u00e7\u00e3o"
+    },
+    "Finalizado em": {
+      "type": "string",
+      "description": "Datas de finaliza\u00e7\u00e3o nos fluxos"
+    },
+    "Redes Sociais": {
+      "type": "string",
+      "description": "Redes sociais do card"
+    },
+    "cliente": {
+      "type": "string",
+      "description": "Cliente extra\u00eddo das tags"
+    },
+    "designer": {
+      "type": "string",
+      "description": "Designer respons\u00e1vel (Carol, Karol ou Arthur)"
+    }
+  },
+  "required": [
+    "Identificador"
+  ]
+}

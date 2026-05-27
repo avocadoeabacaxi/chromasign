@@ -1,0 +1,27 @@
+{
+  "name": "PlaylistItem",
+  "type": "object",
+  "properties": {
+    "playlist_id": {
+      "type": "string",
+      "description": "ID da playlist"
+    },
+    "content_id": {
+      "type": "string",
+      "description": "ID do conte\u00fado"
+    },
+    "order": {
+      "type": "number",
+      "description": "Ordem de exibi\u00e7\u00e3o"
+    },
+    "duration_override": {
+      "type": "number",
+      "description": "Dura\u00e7\u00e3o customizada em segundos"
+    }
+  },
+  "required": [
+    "playlist_id",
+    "content_id",
+    "order"
+  ]
+}

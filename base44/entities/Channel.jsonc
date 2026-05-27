@@ -1,0 +1,21 @@
+{
+  "name": "Channel",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome do canal/categoria"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o do canal"
+    },
+    "color": {
+      "type": "string",
+      "description": "Cor de identifica\u00e7\u00e3o"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Birthday",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome do aniversariante"
+    },
+    "photo_url": {
+      "type": "string",
+      "description": "URL da foto"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de nascimento"
+    }
+  },
+  "required": [
+    "name",
+    "birth_date"
+  ]
+}

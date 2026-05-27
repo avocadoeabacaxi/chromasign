@@ -1,0 +1,57 @@
+{
+  "name": "DesignerMetrics",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da coleta"
+    },
+    "column_data": {
+      "type": "object",
+      "description": "Dados por coluna"
+    },
+    "person_data": {
+      "type": "object",
+      "description": "Dados por pessoa"
+    },
+    "flow_data": {
+      "type": "object",
+      "description": "Dados por fluxo"
+    },
+    "completed_count": {
+      "type": "number",
+      "description": "Total de tarefas finalizadas"
+    },
+    "delayed_count": {
+      "type": "number",
+      "description": "Total de tarefas em atraso"
+    },
+    "delayed_cards": {
+      "type": "array",
+      "description": "Cards em atraso",
+      "items": {
+        "type": "object"
+      }
+    },
+    "bottleneck": {
+      "type": "object",
+      "description": "Informa\u00e7\u00f5es sobre gargalos"
+    },
+    "most_busy": {
+      "type": "object",
+      "description": "Pessoa mais atolada"
+    },
+    "total_cards": {
+      "type": "number",
+      "description": "Total de cards"
+    },
+    "raw_data": {
+      "type": "object",
+      "description": "Dados brutos da API"
+    }
+  },
+  "required": [
+    "date"
+  ]
+}

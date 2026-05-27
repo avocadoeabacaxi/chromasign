@@ -1,0 +1,40 @@
+{
+  "name": "Playlist",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome da playlist"
+    },
+    "screen_id": {
+      "type": "string",
+      "description": "ID da tela"
+    },
+    "schedule_type": {
+      "type": "string",
+      "enum": [
+        "allday",
+        "hourly"
+      ],
+      "default": "allday",
+      "description": "Tipo de agendamento"
+    },
+    "start_hour": {
+      "type": "number",
+      "description": "Hora de in\u00edcio (0-23)"
+    },
+    "end_hour": {
+      "type": "number",
+      "description": "Hora de fim (0-23)"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Playlist ativa"
+    }
+  },
+  "required": [
+    "name",
+    "screen_id"
+  ]
+}
