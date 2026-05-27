@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Monitor, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import CalendarDisplay from "../components/CalendarDisplay.jsx";
+import CalendarDisplay from "../components/CalendarDisplay";
 import InstagramDisplay from "../components/InstagramDisplay";
 import BirthdayDisplay from "../components/BirthdayDisplay";
 import RssDisplay from "../components/RssDisplay";
