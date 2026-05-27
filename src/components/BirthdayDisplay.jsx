@@ -82,24 +82,56 @@ export default function BirthdayDisplay() {
   const [birthdays, setBirthdays] = useState([]);
   const [loading, setLoading] = useState(true);
   const [visible, setVisible] = useState(false);
+  const [showingUpcoming, setShowingUpcoming] = useState(false);
 
   const currentMonth = new Date().getMonth();
   const today = new Date().getDate();
-  const theme = monthThemes[currentMonth];
+
+  const displayMonth = birthdays.length > 0
+    ? new Date(birthdays[0].birth_date + 'T00:00:00').getMonth()
+    : currentMonth;
+  const theme = monthThemes[displayMonth];
 
   const fetchBirthdays = async () => {
     const all = await base44.entities.Birthday.list();
+
     const month = all.filter(b => {
       const d = new Date(b.birth_date + 'T00:00:00');
       return d.getMonth() === currentMonth;
     }).sort((a, b) => {
-      return new Date(a.birth_date).getDate() - new Date(b.birth_date).getDate();
+      return new Date(a.birth_date + 'T00:00:00').getDate() - new Date(b.birth_date + 'T00:00:00').getDate();
     });
 
-    const hasToday = month.some(b => new Date(b.birth_date + 'T00:00:00').getDate() === today);
+    let list = month;
+    let upcoming = false;
+
+    if (month.length === 0) {
+      // Sem aniversariantes este mês — buscar os próximos
+      upcoming = true;
+      const withNextDate = all.map(b => {
+        const d = new Date(b.birth_date + 'T00:00:00');
+        const next = new Date(new Date().getFullYear(), d.getMonth(), d.getDate());
+        if (next < new Date(new Date().getFullYear(), currentMonth, today)) {
+          next.setFullYear(next.getFullYear() + 1);
+        }
+        return { b, next };
+      }).sort((a, b) => a.next - b.next);
+
+      // Pega só os do próximo mês com aniversariante
+      if (withNextDate.length > 0) {
+        const nextMonth = withNextDate[0].next.getMonth();
+        list = withNextDate.filter(x => x.next.getMonth() === nextMonth).map(x => x.b);
+      }
+    }
+
+    const hasToday = list.some(b => {
+      const d = new Date(b.birth_date + 'T00:00:00');
+      return d.getMonth() === currentMonth && d.getDate() === today;
+    });
     if (hasToday) launchFireworks();
 
-    setBirthdays(month);
+    setBirthdays(list);
+    setShowingUpcoming(upcoming);
     setLoading(false);
     setTimeout(() => setVisible(true), 100);
   };
@@ -152,10 +184,10 @@ export default function BirthdayDisplay() {
         <span className="text-5xl">{theme.emoji}</span>
         <div className="text-center">
           <h1 className="text-4xl font-black text-white drop-shadow-xl tracking-wide">
-            🎂 Aniversários de {monthNames[currentMonth]}
+            🎂 {showingUpcoming ? 'Próximos Aniversários' : 'Aniversários'} de {monthNames[displayMonth]}
           </h1>
           {birthdays.length === 0 && !loading && (
-            <p className="text-white/70 text-lg mt-1">Nenhum aniversariante este mês</p>
+            <p className="text-white/70 text-lg mt-1">Nenhum aniversariante cadastrado</p>
           )}
         </div>
         <span className="text-5xl">{theme.emoji}</span>
