@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { GripVertical, Plus, Trash2, Save, Play, X, Eye, Clock } from "lucide-react";
+import { GripVertical, Plus, Trash2, Save, Play, X, Eye, Clock, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ export default function PlaylistEditor() {
   const [showPreview, setShowPreview] = useState(true);
   const [editingDuration, setEditingDuration] = useState(null);
   const [newDuration, setNewDuration] = useState("");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: playlist } = useQuery({
@@ -101,7 +102,7 @@ export default function PlaylistEditor() {
       });
     },
     onSuccess: () => {
-      toast.success("Playlist salva! O player será atualizado automaticamente.");
+      setShowSuccessModal(true);
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao exportar playlist");
@@ -289,6 +290,26 @@ export default function PlaylistEditor() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
+        <DialogContent className="max-w-md">
+          <div className="flex flex-col items-center text-center py-6">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-10 h-10 text-green-600" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">Material enviado!</h2>
+            <p className="text-slate-600 mb-6">
+              O conteúdo foi enviado para a tela e ela será reiniciada automaticamente.
+            </p>
+            <Button
+              onClick={() => setShowSuccessModal(false)}
+              className="bg-green-600 hover:bg-green-700 w-full"
+            >
+              OK
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent className="max-w-2xl">
