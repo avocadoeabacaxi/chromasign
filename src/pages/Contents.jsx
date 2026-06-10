@@ -9,13 +9,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram, Cake, LayoutDashboard, Rss, Link } from "lucide-react";
+import { Plus, FileVideo, Globe, Image as ImageIcon, Upload, Loader2, Trash2, Calendar, Instagram, Cake, LayoutDashboard, Rss, Link, Eye, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import ContentPreviewDialog from "@/components/contents/ContentPreviewDialog";
+import ContentEditDialog from "@/components/contents/ContentEditDialog";
 
 export default function Contents() {
   const [showDialog, setShowDialog] = useState(false);
   const [filterChannel, setFilterChannel] = useState("all");
   const [uploading, setUploading] = useState(false);
+  const [previewContent, setPreviewContent] = useState(null);
+  const [editContent, setEditContent] = useState(null);
   const [newContent, setNewContent] = useState({
     title: "",
     type: "video",
@@ -211,14 +215,35 @@ export default function Contents() {
                       </td>
                       <td className="px-6 py-4 text-sm text-slate-600">{content.duration || 0}s</td>
                       <td className="px-6 py-4 text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-500 hover:bg-red-50 hover:text-red-700"
-                          onClick={() => deleteMutation.mutate(content.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-slate-600 hover:bg-slate-100"
+                            onClick={() => setPreviewContent(content)}
+                            title="Visualizar"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-blue-600 hover:bg-blue-50"
+                            onClick={() => setEditContent(content)}
+                            title="Editar"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-500 hover:bg-red-50 hover:text-red-700"
+                            onClick={() => deleteMutation.mutate(content.id)}
+                            title="Apagar"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -228,6 +253,19 @@ export default function Contents() {
           )}
         </div>
       </div>
+
+      <ContentPreviewDialog
+        content={previewContent}
+        open={!!previewContent}
+        onOpenChange={(o) => !o && setPreviewContent(null)}
+      />
+
+      <ContentEditDialog
+        content={editContent}
+        channels={channels}
+        open={!!editContent}
+        onOpenChange={(o) => !o && setEditContent(null)}
+      />
 
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
         <DialogContent className="max-w-2xl">
