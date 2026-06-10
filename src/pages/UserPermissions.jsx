@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, UserCog, Trash2, Settings, Monitor, FileVideo, X, Check } from "lucide-react";
+import { Plus, UserCog, Trash2, Settings, Monitor, FileVideo, X, Check, Tag, Cake } from "lucide-react";
 import { toast } from "sonner";
 
 export default function UserPermissions() {
@@ -29,6 +29,11 @@ export default function UserPermissions() {
   const { data: contents = [] } = useQuery({
     queryKey: ['contents'],
     queryFn: () => base44.entities.Content.list()
+  });
+
+  const { data: channels = [] } = useQuery({
+    queryKey: ['channels'],
+    queryFn: () => base44.entities.Channel.list()
   });
 
   const saveMutation = useMutation({
@@ -56,7 +61,9 @@ export default function UserPermissions() {
       user_email: "",
       is_restricted: true,
       allowed_screen_ids: [],
-      allowed_content_ids: []
+      allowed_content_ids: [],
+      allowed_channel_ids: [],
+      can_see_birthdays: false
     });
     setShowDialog(true);
   };
@@ -214,6 +221,51 @@ export default function UserPermissions() {
                           </button>
                         );
                       })}
+                    </div>
+                  </div>
+
+                  {/* Channels */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <Label className="flex items-center gap-1"><Tag className="w-4 h-4" /> Canais permitidos</Label>
+                      <div className="flex gap-2">
+                        <button className="text-xs text-blue-600 hover:underline" onClick={() => selectAll('allowed_channel_ids', channels)}>Todos</button>
+                        <span className="text-xs text-slate-400">|</span>
+                        <button className="text-xs text-slate-500 hover:underline" onClick={() => clearAll('allowed_channel_ids')}>Nenhum</button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-500 mb-2">Se nenhum for selecionado, o usuário verá todos.</p>
+                    <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto border rounded-lg p-2">
+                      {channels.map((channel) => {
+                        const selected = (editingPerm.allowed_channel_ids || []).includes(channel.id);
+                        return (
+                          <button
+                            key={channel.id}
+                            onClick={() => toggleItem('allowed_channel_ids', channel.id)}
+                            className={`flex items-center gap-2 p-2 rounded-lg text-left text-sm transition-all border ${
+                              selected ? 'border-blue-400 bg-blue-50 text-blue-800' : 'border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            {selected ? <Check className="w-4 h-4 text-blue-600 shrink-0" /> : <div className="w-4 h-4 border rounded shrink-0" />}
+                            <span className="truncate">{channel.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Birthdays toggle */}
+                  <div className="flex items-center gap-3 p-3 bg-rose-50 rounded-lg">
+                    <Switch
+                      checked={editingPerm.can_see_birthdays || false}
+                      onCheckedChange={(v) => setEditingPerm({ ...editingPerm, can_see_birthdays: v })}
+                    />
+                    <div className="flex items-center gap-2">
+                      <Cake className="w-4 h-4 text-rose-600" />
+                      <div>
+                        <p className="font-medium text-sm">Mostrar Aniversariantes</p>
+                        <p className="text-xs text-slate-500">Se desligado, o menu de Aniversariantes ficará oculto para este usuário</p>
+                      </div>
                     </div>
                   </div>
 

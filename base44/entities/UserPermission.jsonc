@@ -20,10 +20,22 @@
       },
       "description": "IDs dos conte\u00fados permitidos (vazio = todos)"
     },
+    "allowed_channel_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs dos canais permitidos (vazio = todos)"
+    },
+    "can_see_birthdays": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se pode ver a p\u00e1gina de Aniversariantes"
+    },
     "is_restricted": {
       "type": "boolean",
       "default": false,
-      "description": "Se true, aplica as restri\u00e7\u00f5es de telas e conte\u00fados"
+      "description": "Se true, aplica as restri\u00e7\u00f5es"
     }
   },
   "required": [

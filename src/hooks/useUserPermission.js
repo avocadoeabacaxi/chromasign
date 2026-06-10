@@ -24,13 +24,21 @@ export function useUserPermission() {
   // Admins bypass all restrictions
   const isRestricted = !isAdmin && (perm?.is_restricted ?? false);
 
+  // Birthdays: admins always see; restricted users only if explicitly enabled
+  const canSeeBirthdays = isAdmin || !isRestricted || (perm?.can_see_birthdays === true);
+  // Settings (Player, Permissions, PlayerLink): only admins
+  const canSeeSettings = isAdmin;
+
   return {
     user,
     userEmail,
     isAdmin,
     isRestricted,
+    canSeeBirthdays,
+    canSeeSettings,
     allowedScreenIds: perm?.allowed_screen_ids ?? [],
     allowedContentIds: perm?.allowed_content_ids ?? [],
+    allowedChannelIds: perm?.allowed_channel_ids ?? [],
     filterScreens: (screens) => {
       if (!isRestricted) return screens;
       const ids = perm?.allowed_screen_ids || [];
@@ -42,6 +50,12 @@ export function useUserPermission() {
       const ids = perm?.allowed_content_ids || [];
       if (ids.length === 0) return contents;
       return contents.filter(c => ids.includes(c.id));
+    },
+    filterChannels: (channels) => {
+      if (!isRestricted) return channels;
+      const ids = perm?.allowed_channel_ids || [];
+      if (ids.length === 0) return channels;
+      return channels.filter(c => ids.includes(c.id));
     }
   };
 }

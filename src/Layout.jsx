@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { LayoutDashboard, Monitor, FileVideo, List, Tag, Play, Cake, ShieldCheck, Settings, Link as LinkIcon, ChevronDown, ChevronRight } from "lucide-react";
+import { useUserPermission } from "@/hooks/useUserPermission";
 
 export default function Layout({ children, currentPageName }) {
+  const { canSeeBirthdays, canSeeSettings } = useUserPermission();
   const [settingsOpen, setSettingsOpen] = useState(
     ["player", "userpermissions", "playerlink"].includes(currentPageName?.toLowerCase())
   );
@@ -14,7 +16,7 @@ export default function Layout({ children, currentPageName }) {
     { name: "Canais", path: "channels", icon: Tag },
     { name: "Conteúdos", path: "contents", icon: FileVideo },
     { name: "Playlists", path: "playlists", icon: List },
-    { name: "Aniversários", path: "birthdays", icon: Cake },
+    ...(canSeeBirthdays ? [{ name: "Aniversários", path: "birthdays", icon: Cake }] : []),
   ];
 
   const settingsItems = [
@@ -69,7 +71,7 @@ export default function Layout({ children, currentPageName }) {
             {mainMenuItems.map(renderMenuItem)}
 
             {/* Configurações colapsável */}
-            <li className="pt-2">
+            {canSeeSettings && <li className="pt-2">
               <button
                 onClick={() => setSettingsOpen(!settingsOpen)}
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -103,7 +105,7 @@ export default function Layout({ children, currentPageName }) {
                   })}
                 </ul>
               )}
-            </li>
+            </li>}
           </ul>
         </nav>
 

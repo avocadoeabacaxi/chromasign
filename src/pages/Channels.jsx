@@ -8,18 +8,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Tag, Pencil, Check, X } from "lucide-react";
 import { toast } from "sonner";
+import { useUserPermission } from "@/hooks/useUserPermission";
 
 export default function Channels() {
+  const { filterChannels } = useUserPermission();
   const [showDialog, setShowDialog] = useState(false);
   const [newChannel, setNewChannel] = useState({ name: "", description: "", color: "#3b82f6" });
   const [editingId, setEditingId] = useState(null);
   const [editingName, setEditingName] = useState("");
   const queryClient = useQueryClient();
 
-  const { data: channels = [] } = useQuery({
+  const { data: rawChannels = [] } = useQuery({
     queryKey: ['channels'],
     queryFn: () => base44.entities.Channel.list('-created_date')
   });
+  const channels = filterChannels(rawChannels);
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Channel.create(data),

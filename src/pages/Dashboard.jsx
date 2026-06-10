@@ -5,9 +5,11 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Monitor, Radio, MonitorOff, FileVideo, Layout, TrendingUp } from "lucide-react";
+import { useUserPermission } from "@/hooks/useUserPermission";
 
 export default function Dashboard() {
-  const { data: screens = [] } = useQuery({
+  const { filterScreens, filterContents } = useUserPermission();
+  const { data: rawScreens = [] } = useQuery({
     queryKey: ['screens'],
     queryFn: () => base44.entities.Screen.list('-created_date'),
     refetchInterval: 15000,
@@ -16,7 +18,7 @@ export default function Dashboard() {
     staleTime: 0
   });
 
-  const { data: contents = [] } = useQuery({
+  const { data: rawContents = [] } = useQuery({
     queryKey: ['contents'],
     queryFn: () => base44.entities.Content.list(),
     refetchInterval: 30000
@@ -27,6 +29,9 @@ export default function Dashboard() {
     queryFn: () => base44.entities.Playlist.list(),
     refetchInterval: 30000
   });
+
+  const screens = filterScreens(rawScreens);
+  const contents = filterContents(rawContents);
 
   // Tick local a cada 10s para recalcular status mesmo sem novo fetch
   const [, setTick] = React.useState(0);
