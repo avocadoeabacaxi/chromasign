@@ -49,7 +49,8 @@ export function useUserPermission() {
       if (!isRestricted) return contents;
       const ids = perm?.allowed_content_ids || [];
       if (ids.length === 0) return contents;
-      return contents.filter(c => ids.includes(c.id));
+      // Sempre mostrar conteúdos criados pelo próprio usuário, mesmo que não estejam na lista permitida
+      return contents.filter(c => ids.includes(c.id) || c.created_by_id === user?.id);
     },
     filterChannels: (channels) => {
       if (!isRestricted) return channels;
