@@ -70,22 +70,20 @@ const AuthenticatedApp = () => {
 function App() {
 
   return (
-    <QueryClientProvider client={queryClientInstance}>
-      <Router>
-        <NavigationTracker />
-        <Routes>
-          {/* Player é público — não passa pelo guard de autenticação */}
-          <Route path="/player" element={<Player />} />
-          <Route path="/Player" element={<Player />} />
-          <Route path="*" element={
-            <AuthProvider>
-              <AuthenticatedApp />
-            </AuthProvider>
-          } />
-        </Routes>
-      </Router>
-      <Toaster />
-    </QueryClientProvider>
+    <AuthProvider>
+      <QueryClientProvider client={queryClientInstance}>
+        <Router>
+          <NavigationTracker />
+          <Routes>
+            {/* Player é público — não passa pelo guard de autenticação */}
+            <Route path="/player" element={<Player />} />
+            <Route path="/Player" element={<Player />} />
+            <Route path="*" element={<AuthenticatedApp />} />
+          </Routes>
+        </Router>
+        <Toaster />
+      </QueryClientProvider>
+    </AuthProvider>
   )
 }
 
