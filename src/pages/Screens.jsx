@@ -19,11 +19,18 @@ export default function Screens() {
   const queryClient = useQueryClient();
   const { filterScreens } = useUserPermission();
 
-  const { data: rawScreens = [] } = useQuery({
+  const { data: rawScreens = [], isFetching, refetch } = useQuery({
     queryKey: ['screens'],
     queryFn: () => base44.entities.Screen.list('-created_date'),
     refetchInterval: 30000 // atualiza a cada 30s para refletir status real
   });
+
+  const handleRefresh = async () => {
+    const result = await refetch();
+    const list = result?.data || [];
+    const online = list.filter(s => s.last_connection && (Date.now() - new Date(s.last_connection).getTime()) < 3 * 60 * 1000).length;
+    toast.success(`${online} de ${list.length} telas online`);
+  };
 
   const screens = filterScreens(rawScreens);
 
@@ -148,10 +155,16 @@ export default function Screens() {
             <h1 className="text-3xl font-bold text-slate-900">Gerenciar Telas</h1>
             <p className="text-slate-600 mt-1">Crie e monitore suas telas de exibição</p>
           </div>
-          <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="w-5 h-5 mr-2" />
-            Nova Tela
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleRefresh} variant="outline" disabled={isFetching}>
+              <RefreshCw className={`w-4 h-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar Status
+            </Button>
+            <Button onClick={() => setShowDialog(true)} className="bg-blue-600 hover:bg-blue-700">
+              <Plus className="w-5 h-5 mr-2" />
+              Nova Tela
+            </Button>
+          </div>
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
