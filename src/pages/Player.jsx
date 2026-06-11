@@ -65,21 +65,18 @@ export default function Player() {
     };
   }, []);
 
-  // Heartbeat: atualiza last_connection a cada 30s e marca offline ao fechar
+  // Heartbeat: atualiza last_connection a cada 20s e marca offline ao fechar
   useEffect(() => {
     if (!screen?.id) return;
 
     const sendHeartbeat = () => {
-      base44.entities.Screen.update(screen.id, {
-        status: 'online',
-        last_connection: new Date().toISOString()
-      });
+      base44.functions.invoke('playerApi', { action: 'heartbeat', screen_id: screen.id });
     };
 
     const heartbeatInterval = setInterval(sendHeartbeat, 20000);
 
     const handleUnload = () => {
-      base44.entities.Screen.update(screen.id, { status: 'offline' });
+      base44.functions.invoke('playerApi', { action: 'offline', screen_id: screen.id });
     };
     window.addEventListener('beforeunload', handleUnload);
 
@@ -89,28 +86,33 @@ export default function Player() {
     };
   }, [screen?.id]);
 
-  // Subscribe to screen updates
+  // Poll screen updates every 15s (no realtime subscribe — player is unauthenticated)
   useEffect(() => {
     if (!screen?.id) return;
 
-    const unsubscribe = base44.entities.Screen.subscribe((event) => {
-      if (event.id === screen.id && event.type === 'update') {
-        // Check if reload command was issued
-        if (event.data.reload_at && event.data.reload_at !== screen.reload_at) {
+    const checkScreen = async () => {
+      try {
+        const res = await base44.functions.invoke('playerApi', { action: 'getScreen', screen_id: screen.id });
+        const fresh = res?.data?.screen;
+        if (!fresh) return;
+        // Reload command
+        if (fresh.reload_at && fresh.reload_at !== screen.reload_at) {
           window.location.reload();
           return;
         }
-        // Only reload playlist if it actually changed (not on heartbeat updates)
-        const playlistChanged = event.data.current_playlist_id !== screen.current_playlist_id;
-        setScreen(event.data);
-        if (playlistChanged && event.data.current_playlist_id) {
-          loadPlaylist(event.data.current_playlist_id);
+        const playlistChanged = fresh.current_playlist_id !== screen.current_playlist_id;
+        setScreen(fresh);
+        if (playlistChanged && fresh.current_playlist_id) {
+          loadPlaylist(fresh.current_playlist_id);
         }
+      } catch (e) {
+        console.error('Error polling screen:', e);
       }
-    });
+    };
 
-    return unsubscribe;
-  }, [screen?.id, screen?.reload_at]);
+    const pollInterval = setInterval(checkScreen, 15000);
+    return () => clearInterval(pollInterval);
+  }, [screen?.id, screen?.reload_at, screen?.current_playlist_id]);
 
   // Load playlist and rotate content
   useEffect(() => {
@@ -139,15 +141,13 @@ export default function Player() {
 
   const loadScreen = async (screenId) => {
     try {
-      const screens = await base44.entities.Screen.filter({ id: screenId });
-      if (screens[0]) {
-        setScreen(screens[0]);
-        await base44.entities.Screen.update(screenId, { 
-          status: 'online',
-          last_connection: new Date().toISOString()
-        });
-        if (screens[0].current_playlist_id) {
-          await loadPlaylist(screens[0].current_playlist_id);
+      const res = await base44.functions.invoke('playerApi', { action: 'getScreen', screen_id: screenId });
+      const found = res?.data?.screen;
+      if (found) {
+        setScreen(found);
+        base44.functions.invoke('playerApi', { action: 'heartbeat', screen_id: screenId });
+        if (found.current_playlist_id) {
+          await loadPlaylist(found.current_playlist_id);
         }
       }
     } catch (error) {
@@ -157,16 +157,9 @@ export default function Player() {
 
   const loadPlaylist = async (playlistId) => {
     try {
-      const items = await base44.entities.PlaylistItem.filter({ playlist_id: playlistId });
-      const sortedItems = items.sort((a, b) => a.order - b.order);
-      
-      const allContents = await base44.entities.Content.list();
-      const contentMap = Object.fromEntries(allContents.map(c => [c.id, c]));
-      const itemsWithContent = sortedItems.map((item) => ({
-        ...item,
-        content: contentMap[item.content_id]
-      }));
-      
+      const res = await base44.functions.invoke('playerApi', { action: 'getPlaylist', playlist_id: playlistId });
+      const itemsWithContent = res?.data?.items || [];
+
       setPlaylistItems(itemsWithContent);
       playlistItemsRef.current = itemsWithContent;
       if (itemsWithContent.length > 0) {
@@ -207,17 +200,13 @@ export default function Player() {
   const pairWithCode = async (code) => {
     setPairing(true);
     try {
-      const screens = await base44.entities.Screen.filter({ pairing_code: code });
-      if (screens.length === 0) {
+      const res = await base44.functions.invoke('playerApi', { action: 'pair', code });
+      const foundScreen = res?.data?.screen;
+      if (!foundScreen) {
         toast.error("Código inválido");
         setPairing(false);
         return;
       }
-      const foundScreen = screens[0];
-      await base44.entities.Screen.update(foundScreen.id, {
-        status: 'online',
-        last_connection: new Date().toISOString()
-      });
       localStorage.setItem('player_screen_id', foundScreen.id);
       // Persist code in URL permanently
       const newUrl = window.location.pathname + '?code=' + code;
@@ -227,7 +216,7 @@ export default function Player() {
         await loadPlaylist(foundScreen.current_playlist_id);
       }
     } catch (error) {
-      toast.error("Erro ao parear");
+      toast.error("Código inválido");
     } finally {
       setPairing(false);
     }
