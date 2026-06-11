@@ -20,6 +20,7 @@ export default function Player() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [transitionType, setTransitionType] = useState('fade'); // 'fade' | 'slide' | 'zoom'
   const [showStatus, setShowStatus] = useState(false);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
   const mouseTimeoutRef = React.useRef(null);
   const prevCategoryRef = React.useRef(null);
   const currentIndexRef = React.useRef(0);
@@ -249,8 +250,9 @@ export default function Player() {
             key={currentIndex}
             src={content.file_url}
             autoPlay
-            muted
+            muted={!audioUnlocked}
             loop
+            playsInline
             className="w-full h-full object-cover"
           />
         );
@@ -378,6 +380,20 @@ export default function Player() {
       >
         {renderContent()}
       </div>
+
+      {/* Audio unlock overlay (necessário por bloqueio de autoplay com som dos navegadores) */}
+      {!audioUnlocked && (
+        <div
+          onClick={() => setAudioUnlocked(true)}
+          className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm cursor-pointer"
+        >
+          <div className="text-center text-white px-8 py-6 rounded-2xl border border-white/20 bg-white/5 hover:bg-white/10 transition-all">
+            <div className="text-5xl mb-3">🔊</div>
+            <div className="text-2xl font-semibold mb-1">Clique para ativar o som</div>
+            <div className="text-sm text-slate-300">Necessário apenas uma vez nesta tela</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
