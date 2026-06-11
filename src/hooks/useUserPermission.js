@@ -39,12 +39,8 @@ export function useUserPermission() {
     allowedScreenIds: perm?.allowed_screen_ids ?? [],
     allowedContentIds: perm?.allowed_content_ids ?? [],
     allowedChannelIds: perm?.allowed_channel_ids ?? [],
-    filterScreens: (screens) => {
-      if (!isRestricted) return screens;
-      const ids = perm?.allowed_screen_ids || [];
-      if (ids.length === 0) return screens;
-      return screens.filter(s => ids.includes(s.id));
-    },
+    // Telas (players) são liberadas para todos os usuários — sem restrição
+    filterScreens: (screens) => screens,
     filterContents: (contents) => {
       if (!isRestricted) return contents;
       const ids = perm?.allowed_content_ids || [];
