@@ -10,6 +10,87 @@ PLAYER_URL="${playerUrl}"
 APP_DIR="$HOME/.avocasign"
 TV_USER="$USER"
 
+ok()   { echo "  [OK]    $1"; }
+warn() { echo "  [ATENCAO] $1"; }
+info() { echo "  [INFO]  $1"; }
+
+echo "=========================================="
+echo "  ANALISE DO SISTEMA ANTES DA INSTALACAO"
+echo "=========================================="
+
+echo ""
+echo "-- Sistema --"
+info "Usuario: $TV_USER"
+info "Sistema: $(lsb_release -ds 2>/dev/null || grep PRETTY_NAME /etc/os-release | cut -d= -f2)"
+info "Sessao grafica: $XDG_SESSION_TYPE ($XDG_CURRENT_DESKTOP)"
+if [ "$XDG_SESSION_TYPE" = "wayland" ]; then
+  warn "Sessao Wayland: recomendado usar 'Ubuntu on Xorg' na tela de login para melhor compatibilidade."
+fi
+info "Espaco livre: $(df -h "$HOME" | awk 'NR==2 {print $4}')"
+info "Memoria: $(free -h | awk '/Mem:/ {print $2 " total, " $7 " livre"}')"
+
+echo ""
+echo "-- Internet --"
+if ping -c1 -W3 8.8.8.8 >/dev/null 2>&1; then ok "Conectado a internet"; else warn "Sem internet - a instalacao precisa de conexao"; fi
+if curl -s -o /dev/null -w "%{http_code}" --max-time 8 "$PLAYER_URL" | grep -q "200"; then ok "Player acessivel"; else warn "Nao foi possivel acessar o player"; fi
+
+echo ""
+echo "-- Navegador --"
+if command -v chromium >/dev/null || command -v chromium-browser >/dev/null || [ -x /snap/bin/chromium ]; then ok "Chromium ja instalado"; else info "Chromium sera instalado"; fi
+if pgrep -fa "chrom|firefox" >/dev/null; then
+  warn "Navegadores abertos agora:"
+  pgrep -fa "chrom|firefox" | awk '{print "      - " $2}' | sort -u
+fi
+
+echo ""
+echo "-- Audio --"
+if command -v pactl >/dev/null; then
+  info "Saida de som: $(pactl get-default-sink 2>/dev/null || echo desconhecida)"
+  info "Volume atual: $(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]*%' | head -1)"
+else
+  info "pactl nao encontrado (sera instalado)"
+fi
+
+echo ""
+echo "-- Programas que iniciam automaticamente --"
+AUTOSTART_LIST=$(ls "$HOME/.config/autostart/"*.desktop 2>/dev/null | grep -v avocasign || true)
+if [ -n "$AUTOSTART_LIST" ]; then
+  for f in $AUTOSTART_LIST; do warn "$(grep -m1 '^Name=' "$f" | cut -d= -f2) ($f)"; done
+else
+  ok "Nenhum programa do usuario inicia automaticamente"
+fi
+
+echo ""
+echo "-- Instalacao anterior --"
+if [ -f "$HOME/.config/autostart/avocasign.desktop" ]; then warn "AvocaSign ja instalado - sera atualizado"; else ok "Nenhuma instalacao anterior"; fi
+if pgrep -f "avocasign/start.sh" >/dev/null; then warn "Player AvocaSign esta rodando agora"; fi
+
+echo ""
+echo "-- Energia e bloqueio --"
+info "Bloqueio de tela: $(gsettings get org.gnome.desktop.screensaver lock-enabled 2>/dev/null || echo n/d)"
+info "Apagar tela apos (seg): $(gsettings get org.gnome.desktop.session idle-delay 2>/dev/null | awk '{print $2}')"
+if [ -f /etc/gdm3/custom.conf ]; then
+  if grep -q "^AutomaticLoginEnable=True" /etc/gdm3/custom.conf; then ok "Login automatico ja ativo"; else info "Login automatico sera ativado"; fi
+else
+  warn "GDM nao encontrado - login automatico precisara ser ativado manualmente"
+fi
+
+echo ""
+echo "=========================================="
+read -p "Deseja continuar com a instalacao? (s/n) " RESP
+if [ "$RESP" != "s" ] && [ "$RESP" != "S" ]; then echo "Instalacao cancelada."; exit 0; fi
+
+if [ -n "$AUTOSTART_LIST" ]; then
+  read -p "Desativar os programas que iniciam automaticamente listados acima? (s/n) " RESP2
+  if [ "$RESP2" = "s" ] || [ "$RESP2" = "S" ]; then
+    mkdir -p "$HOME/.config/autostart-desativados"
+    for f in $AUTOSTART_LIST; do mv "$f" "$HOME/.config/autostart-desativados/"; done
+    ok "Movidos para ~/.config/autostart-desativados (pode restaurar depois)"
+  fi
+fi
+
+pkill -f "avocasign/start.sh" 2>/dev/null || true
+
 echo ">> Instalando dependencias..."
 sudo apt update
 sudo apt install -y unclutter pulseaudio-utils x11-xserver-utils || true

@@ -22,7 +22,9 @@ export default function LinuxInstallerCard() {
       </div>
       <p className="text-sm text-slate-600 mb-4">
         Deixa o computador da TV ligando direto no player: tela cheia, som liberado no volume máximo,
-        sem bloqueio de tela, reabre sozinho se fechar e entra automaticamente ao ligar.
+        sem bloqueio de tela, reabre sozinho se fechar e entra automaticamente ao ligar. Antes de instalar,
+        ele analisa o sistema (internet, áudio, navegadores abertos, programas que iniciam sozinhos,
+        energia e login) e pede sua confirmação.
       </p>
       <ol className="text-sm text-slate-700 space-y-1 mb-4 list-decimal list-inside">
         <li>Baixe o arquivo e copie para o computador da TV (pendrive).</li>
