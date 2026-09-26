@@ -44,6 +44,18 @@ export default function LinuxInstallerCard() {
           <Copy className="w-4 h-4" />
         </Button>
       </div>
+      <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 space-y-1">
+        <p><b>Apareceu "arquivo não encontrado"?</b></p>
+        <p>
+          O Terminal abre na sua pasta pessoal, mas o arquivo baixado fica em <b>Downloads</b>. O comando acima
+          já procura direto lá e pega o instalador mais recente, mesmo que o navegador tenha renomeado para
+          algo como "instalar-avocasign (1).sh".
+        </p>
+        <p>
+          Outra opção: abra a pasta Downloads, clique com o botão direito em um espaço vazio →
+          <b> Abrir no Terminal</b> e digite <code>bash instalar-avocasign.sh</code>.
+        </p>
+      </div>
       <p className="text-sm text-slate-600 mb-4">
         Depois reinicie. O código de pareamento aparece na TV — cadastre-o em <b>Telas</b>. A partir daí,
         tudo (conteúdos, playlists, recarregar) é gerenciado por aqui.
