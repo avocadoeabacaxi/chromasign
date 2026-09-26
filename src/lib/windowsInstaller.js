@@ -29,7 +29,7 @@ echo Criando inicializador...
 >> "%S%" echo set B="%%ProgramFiles(x86)%%\Microsoft\Edge\Application\msedge.exe"
 >> "%S%" echo if exist "%%ProgramFiles%%\Google\Chrome\Application\chrome.exe" set B="%%ProgramFiles%%\Google\Chrome\Application\chrome.exe"
 >> "%S%" echo :loop
->> "%S%" echo %%B%% --kiosk "PLAYER_URL" --edge-kiosk-type=fullscreen --no-first-run --autoplay-policy=no-user-gesture-required --disable-session-crashed-bubble --user-data-dir="%%APPDATA%%\AvocaSign\profile"
+>> "%S%" echo %%B%% --kiosk "PLAYER_URL" --edge-kiosk-type=fullscreen --no-first-run --autoplay-policy=no-user-gesture-required --disable-session-crashed-bubble --disable-features=Translate --lang=pt-BR --user-data-dir="%%APPDATA%%\AvocaSign\profile"
 >> "%S%" echo timeout /t 5 /nobreak ^>nul
 >> "%S%" echo goto loop
 

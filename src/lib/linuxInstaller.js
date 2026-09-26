@@ -115,7 +115,7 @@ BROWSER=\\$(command -v chromium || command -v chromium-browser || echo /snap/bin
 while true; do
   \\$BROWSER --kiosk --noerrdialogs --disable-infobars --no-first-run \\\\
     --autoplay-policy=no-user-gesture-required \\\\
-    --disable-session-crashed-bubble --disable-translate \\\\
+    --disable-session-crashed-bubble --disable-translate --disable-features=Translate --lang=pt-BR \\\\
     --check-for-update-interval=31536000 \\\\
     "$PLAYER_URL"
   sleep 5
