@@ -1,9 +1,17 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Terminal } from "lucide-react";
+import { Download, Terminal, Copy } from "lucide-react";
+import { toast } from "sonner";
 import { buildLinuxInstaller } from "@/lib/linuxInstaller";
 
+const RUN_CMD = 'bash "$(ls -t ~/Downloads/instalar-avocasign*.sh | head -1)"';
+
 export default function LinuxInstallerCard() {
+  const copyCmd = () => {
+    navigator.clipboard.writeText(RUN_CMD);
+    toast.success("Comando copiado!");
+  };
+
   const download = () => {
     const blob = new Blob([buildLinuxInstaller()], { type: "text/x-sh" });
     const url = URL.createObjectURL(blob);
@@ -27,12 +35,15 @@ export default function LinuxInstallerCard() {
         energia e login) e pede sua confirmação.
       </p>
       <ol className="text-sm text-slate-700 space-y-1 mb-4 list-decimal list-inside">
-        <li>Baixe o arquivo e copie para o computador da TV (pendrive).</li>
-        <li>Abra o Terminal na pasta do arquivo e rode:</li>
+        <li>Baixe o arquivo no computador da TV (ele vai para a pasta Downloads).</li>
+        <li>Abra o Terminal (Ctrl + Alt + T), cole o comando abaixo e aperte Enter:</li>
       </ol>
-      <code className="block bg-slate-900 text-green-400 text-sm p-3 rounded-lg mb-4">
-        bash instalar-avocasign.sh
-      </code>
+      <div className="flex items-center gap-2 bg-slate-900 p-3 rounded-lg mb-4">
+        <code className="flex-1 text-green-400 text-sm break-all">{RUN_CMD}</code>
+        <Button size="sm" variant="secondary" onClick={copyCmd}>
+          <Copy className="w-4 h-4" />
+        </Button>
+      </div>
       <p className="text-sm text-slate-600 mb-4">
         Depois reinicie. O código de pareamento aparece na TV — cadastre-o em <b>Telas</b>. A partir daí,
         tudo (conteúdos, playlists, recarregar) é gerenciado por aqui.
