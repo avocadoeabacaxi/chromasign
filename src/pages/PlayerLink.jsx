@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Copy, ExternalLink, Link as LinkIcon } from "lucide-react";
 import { toast } from "sonner";
+import LinuxInstallerCard from "@/components/player/LinuxInstallerCard";
 
 export default function PlayerLink() {
   const playerUrl = window.location.origin + "/player";
@@ -45,6 +46,8 @@ export default function PlayerLink() {
             </Button>
           </div>
         </div>
+
+        <LinuxInstallerCard />
       </div>
     </div>
   );
