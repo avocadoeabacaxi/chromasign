@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import PlayerLink from './pages/PlayerLink';
 import Player from './pages/Player';
+import Instalar from './pages/Instalar';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -76,6 +77,7 @@ function App() {
           {/* Player é público — não passa pelo guard de autenticação */}
           <Route path="/player" element={<Player />} />
           <Route path="/Player" element={<Player />} />
+          <Route path="/instalar" element={<Instalar />} />
           <Route path="*" element={
             <AuthProvider>
               <NavigationTracker />
