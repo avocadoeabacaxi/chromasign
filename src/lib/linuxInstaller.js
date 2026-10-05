@@ -121,7 +121,7 @@ while true; do
   \\$BROWSER --kiosk --noerrdialogs --disable-infobars --no-first-run \\\\
     --autoplay-policy=no-user-gesture-required \\\\
     --disable-session-crashed-bubble --disable-translate --disable-features=Translate --lang=pt-BR \\\\
-    --check-for-update-interval=31536000 \\\\
+    --check-for-update-interval=31536000 --password-store=basic \\\\
     "$PLAYER_URL"
   sleep 5
 done
@@ -149,6 +149,13 @@ if [ -f /etc/gdm3/custom.conf ]; then
   sudo sed -i '/AutomaticLogin/d' /etc/gdm3/custom.conf
   sudo sed -i "/\\[daemon\\]/a AutomaticLoginEnable=True\\nAutomaticLogin=$TV_USER" /etc/gdm3/custom.conf
 fi
+if [ -d /etc/lightdm ]; then
+  sudo mkdir -p /etc/lightdm/lightdm.conf.d
+  printf "[Seat:*]\\nautologin-user=$TV_USER\\nautologin-user-timeout=0\\n" | sudo tee /etc/lightdm/lightdm.conf.d/50-avocasign.conf >/dev/null
+fi
+
+echo ">> Removendo pedido de senha do chaveiro..."
+rm -f "$HOME/.local/share/keyrings/login.keyring" "$HOME/.local/share/keyrings/Default_keyring.keyring" 2>/dev/null || true
 
 echo ""
 echo "=========================================="
