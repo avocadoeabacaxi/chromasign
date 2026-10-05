@@ -154,6 +154,12 @@ if [ -d /etc/lightdm ]; then
   printf "[Seat:*]\\nautologin-user=$TV_USER\\nautologin-user-timeout=0\\n" | sudo tee /etc/lightdm/lightdm.conf.d/50-avocasign.conf >/dev/null
 fi
 
+echo ">> Desativando avisos de 'problema detectado no aplicativo'..."
+sudo systemctl disable --now apport.service whoopsie.service >/dev/null 2>&1 || true
+[ -f /etc/default/apport ] && sudo sed -i 's/enabled=1/enabled=0/' /etc/default/apport
+sudo rm -f /var/crash/* 2>/dev/null || true
+gsettings set com.ubuntu.update-notifier show-apport-crashes false 2>/dev/null || true
+
 echo ">> Removendo pedido de senha do chaveiro..."
 rm -f "$HOME/.local/share/keyrings/login.keyring" "$HOME/.local/share/keyrings/Default_keyring.keyring" 2>/dev/null || true
 
