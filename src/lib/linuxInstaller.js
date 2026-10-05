@@ -92,8 +92,13 @@ fi
 pkill -f "avocasign/start.sh" 2>/dev/null || true
 
 echo ">> Instalando dependencias..."
-sudo apt update
-sudo apt install -y unclutter pulseaudio-utils x11-xserver-utils || true
+echo ">> Aguardando atualizacoes automaticas do Ubuntu terminarem..."
+while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock /var/lib/dpkg/lock >/dev/null 2>&1; do
+  echo "   Sistema ainda atualizando, aguardando 5s..."
+  sleep 5
+done
+sudo apt -o DPkg::Lock::Timeout=300 update
+sudo apt -o DPkg::Lock::Timeout=300 install -y unclutter pulseaudio-utils x11-xserver-utils || true
 if ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null && [ ! -x /snap/bin/chromium ]; then
   sudo snap install chromium
 fi
