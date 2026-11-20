@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Terminal, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { buildLinuxInstaller } from "@/lib/linuxInstaller";
+import LinuxPauseCommands from "@/components/player/LinuxPauseCommands";
 
 const RUN_CMD = 'bash "$(ls -t ~/Downloads/instalar-avocasign*.sh | head -1)"';
 const KEYRING_CMD = "rm -f ~/.local/share/keyrings/*; sudo chmod -x /usr/bin/gnome-keyring-daemon; sudo reboot";
@@ -83,6 +84,7 @@ export default function LinuxInstallerCard() {
           </Button>
         </div>
       </div>
+      <LinuxPauseCommands />
     </div>
   );
 }
