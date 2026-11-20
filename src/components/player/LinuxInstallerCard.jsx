@@ -5,8 +5,14 @@ import { toast } from "sonner";
 import { buildLinuxInstaller } from "@/lib/linuxInstaller";
 
 const RUN_CMD = 'bash "$(ls -t ~/Downloads/instalar-avocasign*.sh | head -1)"';
+const KEYRING_CMD = "rm -f ~/.local/share/keyrings/*; sudo chmod -x /usr/bin/gnome-keyring-daemon; sudo reboot";
 
 export default function LinuxInstallerCard() {
+  const copyKeyringCmd = () => {
+    navigator.clipboard.writeText(KEYRING_CMD);
+    toast.success("Comando copiado!");
+  };
+
   const copyCmd = () => {
     navigator.clipboard.writeText(RUN_CMD);
     toast.success("Comando copiado!");
@@ -64,6 +70,19 @@ export default function LinuxInstallerCard() {
         <Download className="w-4 h-4 mr-2" />
         Baixar instalador (.sh)
       </Button>
+      <div className="mt-6 pt-4 border-t border-slate-200">
+        <p className="text-sm font-semibold text-slate-900 mb-1">Aparece "Desbloquear chaveiro de sessão"?</p>
+        <p className="text-sm text-slate-600 mb-3">
+          Cole este comando no Terminal da TV. Ele pede a senha uma última vez, apaga as senhas salvas
+          no Ubuntu (como a do Wi-Fi) e reinicia sozinho.
+        </p>
+        <div className="flex items-center gap-2 bg-slate-900 p-3 rounded-lg">
+          <code className="flex-1 text-green-400 text-sm break-all">{KEYRING_CMD}</code>
+          <Button size="sm" variant="secondary" onClick={copyKeyringCmd}>
+            <Copy className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
