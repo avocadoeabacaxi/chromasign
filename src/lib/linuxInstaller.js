@@ -161,7 +161,8 @@ sudo rm -f /var/crash/* 2>/dev/null || true
 gsettings set com.ubuntu.update-notifier show-apport-crashes false 2>/dev/null || true
 
 echo ">> Removendo pedido de senha do chaveiro..."
-rm -f "$HOME/.local/share/keyrings/login.keyring" "$HOME/.local/share/keyrings/Default_keyring.keyring" 2>/dev/null || true
+rm -f "$HOME"/.local/share/keyrings/* 2>/dev/null || true
+sudo chmod -x /usr/bin/gnome-keyring-daemon 2>/dev/null || true
 
 echo ""
 echo "=========================================="
