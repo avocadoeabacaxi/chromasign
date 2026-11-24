@@ -10,6 +10,13 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+  			agenda: {
+  				DEFAULT: 'hsl(var(--agenda))',
+  				panel: 'hsl(var(--agenda-panel))',
+  				foreground: 'hsl(var(--agenda-foreground))',
+  				muted: 'hsl(var(--agenda-muted))',
+  				highlight: 'hsl(var(--agenda-highlight))',
+  			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

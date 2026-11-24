@@ -37,6 +37,11 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    --agenda: 246 34% 12%;
+    --agenda-panel: 245 25% 18%;
+    --agenda-foreground: 36 55% 96%;
+    --agenda-muted: 250 24% 78%;
+    --agenda-highlight: 333 90% 79%;
   }
 
   .dark {
@@ -72,6 +77,11 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    --agenda: 246 34% 12%;
+    --agenda-panel: 245 25% 18%;
+    --agenda-foreground: 36 55% 96%;
+    --agenda-muted: 250 24% 78%;
+    --agenda-highlight: 333 90% 79%;
   }
 }
 
